@@ -1,0 +1,158 @@
+{
+  "stage": "stage3_ar_dmd",
+  "gpu_name": "NVIDIA L4",
+  "active_attention_backend": "sdpa_fallback",
+  "video_encode_backend": "imageio(libx264)",
+  "prefer_ema": true,
+  "checkpoint_probe": {
+    "path": "/content/checkpoints/Wan21/Action2V/stage3_ar_dmd/model.pt",
+    "is_dir": false,
+    "top_keys": [
+      "generator"
+    ],
+    "has_ema_key": false,
+    "has_aux_generator_ema": false
+  },
+  "prope_o_audit": {
+    "expected_count": 60,
+    "found_count": 60,
+    "nonzero_count": 60,
+    "all_covered_nonzero": true,
+    "all_finite": true,
+    "min_l2_norm": 0.005022,
+    "max_l2_norm": 0.854302
+  },
+  "memory_breakdown": {
+    "gpu_total_gib": 22.03,
+    "cuda_allocated_before_run_gib": 3.011,
+    "generator": {
+      "present": true,
+      "num_params_m": 1489.82,
+      "gib": 2.775,
+      "devices": [
+        "cuda:0"
+      ],
+      "dtypes": [
+        "torch.bfloat16"
+      ]
+    },
+    "text_encoder_offloaded_cpu": {
+      "present": true,
+      "num_params_m": 5680.91,
+      "gib": 10.582,
+      "devices": [
+        "cpu"
+      ],
+      "dtypes": [
+        "torch.bfloat16"
+      ]
+    },
+    "vae": {
+      "present": true,
+      "num_params_m": 126.89,
+      "gib": 0.236,
+      "devices": [
+        "cuda:0"
+      ],
+      "dtypes": [
+        "torch.bfloat16"
+      ]
+    },
+    "kv_cache_budget": {
+      "dtype": "torch.bfloat16",
+      "num_layers": 30,
+      "num_heads": 12,
+      "head_dim": 128,
+      "num_frames": 20,
+      "local_attn_size": 20,
+      "frame_seqlen": 1560,
+      "kv_size": 31200,
+      "single_tensor_mib_raw": 91.406,
+      "single_tensor_mib_aligned": 92.0,
+      "cache_sets": [
+        "kv_cache",
+        "prope_kv_cache"
+      ],
+      "total_cache_gib_raw": 10.712,
+      "total_cache_gib_aligned": 10.781
+    },
+    "offload_before_decode": true
+  },
+  "seed": 42,
+  "num_samples": 2,
+  "total_elapsed_sec": 265.0,
+  "peak_gpu_memory_gb": 15.49,
+  "all_passed": true,
+  "samples": [
+    {
+      "mp4": "/content/repro_outputs/l4_sanity/1.mp4",
+      "num_frames": 77,
+      "resolution": [
+        480,
+        832
+      ],
+      "fps": 16.0,
+      "pixel_min": 0.0,
+      "pixel_max": 255.0,
+      "pixel_mean": 107.718505859375,
+      "pixel_std": 57.7902717590332,
+      "temporal_diff_mean": 4.103614330291748,
+      "black_frame_indices": [],
+      "white_frame_indices": [],
+      "latent_check": {
+        "present": true,
+        "shape": [
+          1,
+          20,
+          16,
+          60,
+          104
+        ],
+        "dtype": "torch.bfloat16",
+        "finite": true,
+        "min": -3.109375,
+        "max": 3.421875,
+        "std": 0.7564903497695923
+      },
+      "passed": true,
+      "issues": [],
+      "id": 1,
+      "trajectory": "a*4,w*8,s*7"
+    },
+    {
+      "mp4": "/content/repro_outputs/l4_sanity/2.mp4",
+      "num_frames": 77,
+      "resolution": [
+        480,
+        832
+      ],
+      "fps": 16.0,
+      "pixel_min": 0.0,
+      "pixel_max": 255.0,
+      "pixel_mean": 119.52105712890625,
+      "pixel_std": 54.16807174682617,
+      "temporal_diff_mean": 4.251796722412109,
+      "black_frame_indices": [],
+      "white_frame_indices": [],
+      "latent_check": {
+        "present": true,
+        "shape": [
+          1,
+          20,
+          16,
+          60,
+          104
+        ],
+        "dtype": "torch.bfloat16",
+        "finite": true,
+        "min": -3.484375,
+        "max": 3.375,
+        "std": 0.7565540671348572
+      },
+      "passed": true,
+      "issues": [],
+      "id": 2,
+      "trajectory": "a*4,w*4,s*11"
+    }
+  ]
+}

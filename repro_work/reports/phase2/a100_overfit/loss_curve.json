@@ -1,0 +1,1220 @@
+{
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "active_attention_backend": "sdpa_fallback",
+  "num_samples": 4,
+  "steps": 150,
+  "lr": 0.0001,
+  "fixed_noise": true,
+  "resolution": [
+    256,
+    448
+  ],
+  "num_lat_frames": 12,
+  "init_loss": 0.3553072214126587,
+  "final_avg_loss": 0.0008713809482287615,
+  "loss_drop_ratio": 0.0025,
+  "converged": true,
+  "peak_mem_gb": 13.9,
+  "history": [
+    {
+      "step": 0,
+      "loss": 0.3553072214126587,
+      "total_grad_norm": 11.600312855627388,
+      "prope_o_grad_norm": 4.076872395468651,
+      "step_ms": 30732.35,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 1,
+      "loss": 0.2604033350944519,
+      "total_grad_norm": 6.204923397911424,
+      "prope_o_grad_norm": 1.791197281805626,
+      "step_ms": 2051.76,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 2,
+      "loss": 0.1095314472913742,
+      "total_grad_norm": 2.3962299882252283,
+      "prope_o_grad_norm": 0.46675629227799315,
+      "step_ms": 2048.59,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 3,
+      "loss": 0.4043068289756775,
+      "total_grad_norm": 7.710742075533008,
+      "prope_o_grad_norm": 1.8073171582766494,
+      "step_ms": 2046.26,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 4,
+      "loss": 0.11132729053497314,
+      "total_grad_norm": 2.751412202133458,
+      "prope_o_grad_norm": 0.37442192699779064,
+      "step_ms": 2049.09,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 5,
+      "loss": 0.11030282825231552,
+      "total_grad_norm": 3.5710969932745913,
+      "prope_o_grad_norm": 0.5169722179387699,
+      "step_ms": 2048.35,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 6,
+      "loss": 0.05900035798549652,
+      "total_grad_norm": 0.8575145654450442,
+      "prope_o_grad_norm": 0.11275774048932947,
+      "step_ms": 2049.27,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 7,
+      "loss": 0.08527011424303055,
+      "total_grad_norm": 2.996625212348366,
+      "prope_o_grad_norm": 0.37404355853468474,
+      "step_ms": 2046.7,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 8,
+      "loss": 0.060968004167079926,
+      "total_grad_norm": 2.09684073043594,
+      "prope_o_grad_norm": 0.251167076585616,
+      "step_ms": 2047.41,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 9,
+      "loss": 0.03844764083623886,
+      "total_grad_norm": 0.9046051898978104,
+      "prope_o_grad_norm": 0.12450998935029227,
+      "step_ms": 2047.86,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 10,
+      "loss": 0.029968218877911568,
+      "total_grad_norm": 0.8737286943914726,
+      "prope_o_grad_norm": 0.10513443180689896,
+      "step_ms": 2046.78,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 11,
+      "loss": 0.025652065873146057,
+      "total_grad_norm": 0.6696684795788581,
+      "prope_o_grad_norm": 0.08881862231731823,
+      "step_ms": 2048.45,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 12,
+      "loss": 0.021280547603964806,
+      "total_grad_norm": 0.5709527012810379,
+      "prope_o_grad_norm": 0.0703132845657198,
+      "step_ms": 2051.21,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 13,
+      "loss": 0.017327258363366127,
+      "total_grad_norm": 0.36084589847059473,
+      "prope_o_grad_norm": 0.05406704044130519,
+      "step_ms": 2051.26,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 14,
+      "loss": 0.015658248215913773,
+      "total_grad_norm": 0.3917727474180222,
+      "prope_o_grad_norm": 0.05196110771332785,
+      "step_ms": 2047.65,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 15,
+      "loss": 0.013970033265650272,
+      "total_grad_norm": 0.29522271826629704,
+      "prope_o_grad_norm": 0.045021391371659385,
+      "step_ms": 2046.15,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 16,
+      "loss": 0.011989807710051537,
+      "total_grad_norm": 0.2272731620769253,
+      "prope_o_grad_norm": 0.03379202323087313,
+      "step_ms": 2048.53,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 17,
+      "loss": 0.010850724764168262,
+      "total_grad_norm": 0.2583647065408532,
+      "prope_o_grad_norm": 0.03757939057890558,
+      "step_ms": 2048.63,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 18,
+      "loss": 0.009660348296165466,
+      "total_grad_norm": 0.21052866842863152,
+      "prope_o_grad_norm": 0.03175229983534299,
+      "step_ms": 2053.84,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 19,
+      "loss": 0.008652822114527225,
+      "total_grad_norm": 0.1631234810191225,
+      "prope_o_grad_norm": 0.025237187321479542,
+      "step_ms": 2053.38,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 20,
+      "loss": 0.008018851280212402,
+      "total_grad_norm": 0.19658509591884155,
+      "prope_o_grad_norm": 0.02971109318431155,
+      "step_ms": 2052.14,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 21,
+      "loss": 0.007137121167033911,
+      "total_grad_norm": 0.15902157052360436,
+      "prope_o_grad_norm": 0.023915907784961384,
+      "step_ms": 2052.02,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 22,
+      "loss": 0.006475941278040409,
+      "total_grad_norm": 0.1346290476509751,
+      "prope_o_grad_norm": 0.019459149415502426,
+      "step_ms": 2048.78,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 23,
+      "loss": 0.006223251577466726,
+      "total_grad_norm": 0.15188268517725434,
+      "prope_o_grad_norm": 0.02279330389862847,
+      "step_ms": 2302.45,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 24,
+      "loss": 0.005791916977614164,
+      "total_grad_norm": 0.13234161057874036,
+      "prope_o_grad_norm": 0.020049233589150794,
+      "step_ms": 2049.24,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 25,
+      "loss": 0.005315455142408609,
+      "total_grad_norm": 0.10762713827137063,
+      "prope_o_grad_norm": 0.01571714046992945,
+      "step_ms": 2048.56,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 26,
+      "loss": 0.004986750893294811,
+      "total_grad_norm": 0.11836669554551132,
+      "prope_o_grad_norm": 0.01689120037183008,
+      "step_ms": 2050.29,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 27,
+      "loss": 0.004678342025727034,
+      "total_grad_norm": 0.11695243551406154,
+      "prope_o_grad_norm": 0.016735410369794656,
+      "step_ms": 2050.31,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 28,
+      "loss": 0.004362808540463448,
+      "total_grad_norm": 0.10467985334245788,
+      "prope_o_grad_norm": 0.014010072525165094,
+      "step_ms": 2047.43,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 29,
+      "loss": 0.004134493879973888,
+      "total_grad_norm": 0.09085644566591672,
+      "prope_o_grad_norm": 0.012462836880956082,
+      "step_ms": 2050.62,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 30,
+      "loss": 0.003962711431086063,
+      "total_grad_norm": 0.09692619589772286,
+      "prope_o_grad_norm": 0.014199582596410765,
+      "step_ms": 2053.23,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 31,
+      "loss": 0.003754953620955348,
+      "total_grad_norm": 0.09615287052310457,
+      "prope_o_grad_norm": 0.012634131906999172,
+      "step_ms": 2047.77,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 32,
+      "loss": 0.0035197054967284203,
+      "total_grad_norm": 0.06683016667688006,
+      "prope_o_grad_norm": 0.009309324943092903,
+      "step_ms": 2051.73,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 33,
+      "loss": 0.0033869303297251463,
+      "total_grad_norm": 0.07374876252111397,
+      "prope_o_grad_norm": 0.010702291849636947,
+      "step_ms": 2052.4,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 34,
+      "loss": 0.0032391799613833427,
+      "total_grad_norm": 0.07539889084482006,
+      "prope_o_grad_norm": 0.00993148653203031,
+      "step_ms": 2049.52,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 35,
+      "loss": 0.0031279204413294792,
+      "total_grad_norm": 0.08818491911061027,
+      "prope_o_grad_norm": 0.010172420600191332,
+      "step_ms": 2051.6,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 36,
+      "loss": 0.002991825807839632,
+      "total_grad_norm": 0.05882717474626219,
+      "prope_o_grad_norm": 0.008561078013602737,
+      "step_ms": 2046.49,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 37,
+      "loss": 0.0028723066207021475,
+      "total_grad_norm": 0.05646514201683031,
+      "prope_o_grad_norm": 0.007703988943216809,
+      "step_ms": 2049.57,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 38,
+      "loss": 0.00275347288697958,
+      "total_grad_norm": 0.05709960318392065,
+      "prope_o_grad_norm": 0.007561371822448153,
+      "step_ms": 2047.23,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 39,
+      "loss": 0.0026447996497154236,
+      "total_grad_norm": 0.055080750927020375,
+      "prope_o_grad_norm": 0.00756336517609609,
+      "step_ms": 2048.76,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 40,
+      "loss": 0.0025566883850842714,
+      "total_grad_norm": 0.04317613212682567,
+      "prope_o_grad_norm": 0.006089259153071421,
+      "step_ms": 2045.32,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 41,
+      "loss": 0.0024997589644044638,
+      "total_grad_norm": 0.048278795885376175,
+      "prope_o_grad_norm": 0.00664638635746103,
+      "step_ms": 2046.26,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 42,
+      "loss": 0.0024412109050899744,
+      "total_grad_norm": 0.05592911267323452,
+      "prope_o_grad_norm": 0.007992957380398525,
+      "step_ms": 2052.58,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 43,
+      "loss": 0.002350666094571352,
+      "total_grad_norm": 0.051094840189569106,
+      "prope_o_grad_norm": 0.006761128382895421,
+      "step_ms": 2049.61,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 44,
+      "loss": 0.002273003803566098,
+      "total_grad_norm": 0.03299601212658451,
+      "prope_o_grad_norm": 0.004494679297549629,
+      "step_ms": 2050.07,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 45,
+      "loss": 0.002224291441962123,
+      "total_grad_norm": 0.043548350870740056,
+      "prope_o_grad_norm": 0.006125794897110092,
+      "step_ms": 2048.06,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 46,
+      "loss": 0.0021769292652606964,
+      "total_grad_norm": 0.04813885556552044,
+      "prope_o_grad_norm": 0.006700097503410165,
+      "step_ms": 2051.11,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 47,
+      "loss": 0.0021187057718634605,
+      "total_grad_norm": 0.04191059945639821,
+      "prope_o_grad_norm": 0.005691426424524774,
+      "step_ms": 2047.09,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 48,
+      "loss": 0.002060904400423169,
+      "total_grad_norm": 0.02954220120834769,
+      "prope_o_grad_norm": 0.00404393682172812,
+      "step_ms": 2054.93,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 49,
+      "loss": 0.002017165068536997,
+      "total_grad_norm": 0.03614012557793536,
+      "prope_o_grad_norm": 0.004907477544569384,
+      "step_ms": 2365.87,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 50,
+      "loss": 0.0019753880333155394,
+      "total_grad_norm": 0.03753236874567684,
+      "prope_o_grad_norm": 0.005227636667234073,
+      "step_ms": 2050.33,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 51,
+      "loss": 0.0019299203995615244,
+      "total_grad_norm": 0.02907226856801851,
+      "prope_o_grad_norm": 0.004072236673683149,
+      "step_ms": 2046.97,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 52,
+      "loss": 0.0018919451395049691,
+      "total_grad_norm": 0.02910691609193391,
+      "prope_o_grad_norm": 0.003952379367210832,
+      "step_ms": 2048.8,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 53,
+      "loss": 0.0018558053998276591,
+      "total_grad_norm": 0.02953026652580641,
+      "prope_o_grad_norm": 0.004181024814143617,
+      "step_ms": 2048.24,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 54,
+      "loss": 0.0018173709977418184,
+      "total_grad_norm": 0.030027189035343092,
+      "prope_o_grad_norm": 0.003977348758168849,
+      "step_ms": 2050.38,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 55,
+      "loss": 0.0017797007458284497,
+      "total_grad_norm": 0.023302056512895197,
+      "prope_o_grad_norm": 0.0031335852509620328,
+      "step_ms": 2049.11,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 56,
+      "loss": 0.001761722145602107,
+      "total_grad_norm": 0.025289870164671206,
+      "prope_o_grad_norm": 0.003243233841972505,
+      "step_ms": 2048.48,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 57,
+      "loss": 0.0017359602497890592,
+      "total_grad_norm": 0.023528275188317318,
+      "prope_o_grad_norm": 0.003405991827500956,
+      "step_ms": 2050.04,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 58,
+      "loss": 0.001700578024610877,
+      "total_grad_norm": 0.020731666914751534,
+      "prope_o_grad_norm": 0.0030403842018964363,
+      "step_ms": 2049.55,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 59,
+      "loss": 0.0016731880605220795,
+      "total_grad_norm": 0.020353618974508065,
+      "prope_o_grad_norm": 0.0030052936171780825,
+      "step_ms": 2052.79,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 60,
+      "loss": 0.0016450504772365093,
+      "total_grad_norm": 0.019843875842936426,
+      "prope_o_grad_norm": 0.002804211432837277,
+      "step_ms": 2052.12,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 61,
+      "loss": 0.0016220774268731475,
+      "total_grad_norm": 0.022921057647657953,
+      "prope_o_grad_norm": 0.0031609793483479954,
+      "step_ms": 2050.52,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 62,
+      "loss": 0.0015968758380040526,
+      "total_grad_norm": 0.020154546001334973,
+      "prope_o_grad_norm": 0.002668688956123088,
+      "step_ms": 2050.39,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 63,
+      "loss": 0.00157435133587569,
+      "total_grad_norm": 0.022490251034162752,
+      "prope_o_grad_norm": 0.0031361373945774356,
+      "step_ms": 2052.68,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 64,
+      "loss": 0.0015554213896393776,
+      "total_grad_norm": 0.020502573241832592,
+      "prope_o_grad_norm": 0.0029680988249874457,
+      "step_ms": 2046.65,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 65,
+      "loss": 0.0015354742063209414,
+      "total_grad_norm": 0.02205428123554045,
+      "prope_o_grad_norm": 0.002946999004580082,
+      "step_ms": 2047.27,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 66,
+      "loss": 0.0015128798549994826,
+      "total_grad_norm": 0.01636879196872011,
+      "prope_o_grad_norm": 0.002447391800421151,
+      "step_ms": 2054.24,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 67,
+      "loss": 0.00149438320659101,
+      "total_grad_norm": 0.02635746799454856,
+      "prope_o_grad_norm": 0.0035169465046901408,
+      "step_ms": 2054.43,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 68,
+      "loss": 0.0014741749037057161,
+      "total_grad_norm": 0.02868604630950518,
+      "prope_o_grad_norm": 0.0033602553141711586,
+      "step_ms": 2049.54,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 69,
+      "loss": 0.0014564894372597337,
+      "total_grad_norm": 0.018770363517773232,
+      "prope_o_grad_norm": 0.0024418141821563027,
+      "step_ms": 2048.63,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 70,
+      "loss": 0.001444217748939991,
+      "total_grad_norm": 0.04265081727705433,
+      "prope_o_grad_norm": 0.005109617530394194,
+      "step_ms": 2047.81,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 71,
+      "loss": 0.0014184698229655623,
+      "total_grad_norm": 0.01544484948910283,
+      "prope_o_grad_norm": 0.002075062279184343,
+      "step_ms": 2051.01,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 72,
+      "loss": 0.0014036050997674465,
+      "total_grad_norm": 0.025350196221913437,
+      "prope_o_grad_norm": 0.002958970558395554,
+      "step_ms": 2053.28,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 73,
+      "loss": 0.0014047815930098295,
+      "total_grad_norm": 0.05322379760684018,
+      "prope_o_grad_norm": 0.006312436852718606,
+      "step_ms": 2048.65,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 74,
+      "loss": 0.0013734280364587903,
+      "total_grad_norm": 0.013217520485547739,
+      "prope_o_grad_norm": 0.0019100931165165203,
+      "step_ms": 2049.86,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 75,
+      "loss": 0.0013660916592925787,
+      "total_grad_norm": 0.03938758401353549,
+      "prope_o_grad_norm": 0.0046433561578504675,
+      "step_ms": 2045.57,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 76,
+      "loss": 0.0013496349565684795,
+      "total_grad_norm": 0.02697231084242356,
+      "prope_o_grad_norm": 0.0034047907147850428,
+      "step_ms": 2051.86,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 77,
+      "loss": 0.0013360034208744764,
+      "total_grad_norm": 0.018549112183230278,
+      "prope_o_grad_norm": 0.0025372771649557146,
+      "step_ms": 2051.9,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 78,
+      "loss": 0.0013287243200466037,
+      "total_grad_norm": 0.03661842326090375,
+      "prope_o_grad_norm": 0.004448410569378822,
+      "step_ms": 2054.55,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 79,
+      "loss": 0.0013126677367836237,
+      "total_grad_norm": 0.030346543882968716,
+      "prope_o_grad_norm": 0.0035171979745728353,
+      "step_ms": 2047.75,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 80,
+      "loss": 0.0013013684656471014,
+      "total_grad_norm": 0.023134056139617512,
+      "prope_o_grad_norm": 0.0036905783527685786,
+      "step_ms": 2048.36,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 81,
+      "loss": 0.0012994921999052167,
+      "total_grad_norm": 0.04765327060950949,
+      "prope_o_grad_norm": 0.006051145184405298,
+      "step_ms": 2047.01,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 82,
+      "loss": 0.0012759316014125943,
+      "total_grad_norm": 0.02196275939575776,
+      "prope_o_grad_norm": 0.002679905869383918,
+      "step_ms": 2045.79,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 83,
+      "loss": 0.001268093823455274,
+      "total_grad_norm": 0.032461653916796576,
+      "prope_o_grad_norm": 0.004168947379481512,
+      "step_ms": 2046.84,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 84,
+      "loss": 0.0012540618190541863,
+      "total_grad_norm": 0.020730131270078687,
+      "prope_o_grad_norm": 0.0030463395933881554,
+      "step_ms": 2047.41,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 85,
+      "loss": 0.001237767282873392,
+      "total_grad_norm": 0.026393833790809482,
+      "prope_o_grad_norm": 0.0032793917676540224,
+      "step_ms": 2332.21,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 86,
+      "loss": 0.0012311747996136546,
+      "total_grad_norm": 0.027624663924843147,
+      "prope_o_grad_norm": 0.0034822650757067083,
+      "step_ms": 2049.68,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 87,
+      "loss": 0.0012208882253617048,
+      "total_grad_norm": 0.016365567086816343,
+      "prope_o_grad_norm": 0.002122456869120701,
+      "step_ms": 2047.63,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 88,
+      "loss": 0.0012157742166891694,
+      "total_grad_norm": 0.030622877999821097,
+      "prope_o_grad_norm": 0.003994687145670188,
+      "step_ms": 2047.13,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 89,
+      "loss": 0.001201392151415348,
+      "total_grad_norm": 0.03327278313836707,
+      "prope_o_grad_norm": 0.004054975059772231,
+      "step_ms": 2049.16,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 90,
+      "loss": 0.0011887972941622138,
+      "total_grad_norm": 0.01181675753996375,
+      "prope_o_grad_norm": 0.001742978944583202,
+      "step_ms": 2047.9,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 91,
+      "loss": 0.0011826425325125456,
+      "total_grad_norm": 0.028808173825594145,
+      "prope_o_grad_norm": 0.003870172479508788,
+      "step_ms": 2056.2,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 92,
+      "loss": 0.0011744885705411434,
+      "total_grad_norm": 0.024599104906146654,
+      "prope_o_grad_norm": 0.003390885037431933,
+      "step_ms": 2048.07,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 93,
+      "loss": 0.001167747424915433,
+      "total_grad_norm": 0.01679702395956944,
+      "prope_o_grad_norm": 0.002282126170066448,
+      "step_ms": 2048.18,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 94,
+      "loss": 0.001168214832432568,
+      "total_grad_norm": 0.04184441718818292,
+      "prope_o_grad_norm": 0.0050246737611276075,
+      "step_ms": 2051.88,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 95,
+      "loss": 0.0011477346997708082,
+      "total_grad_norm": 0.02444570155481149,
+      "prope_o_grad_norm": 0.003051708162284098,
+      "step_ms": 2047.26,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 96,
+      "loss": 0.001143188215792179,
+      "total_grad_norm": 0.03464455942745091,
+      "prope_o_grad_norm": 0.004202461778213604,
+      "step_ms": 2051.82,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 97,
+      "loss": 0.0011434626067057252,
+      "total_grad_norm": 0.044955491523357524,
+      "prope_o_grad_norm": 0.005376171849791879,
+      "step_ms": 2049.75,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 98,
+      "loss": 0.001130523276515305,
+      "total_grad_norm": 0.0248365379477173,
+      "prope_o_grad_norm": 0.0034329065715653128,
+      "step_ms": 2047.17,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 99,
+      "loss": 0.0011252117110416293,
+      "total_grad_norm": 0.051577752864263395,
+      "prope_o_grad_norm": 0.006354863681896342,
+      "step_ms": 2046.74,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 100,
+      "loss": 0.0011066397419199347,
+      "total_grad_norm": 0.0135802552455033,
+      "prope_o_grad_norm": 0.002054015983818445,
+      "step_ms": 2050.77,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 101,
+      "loss": 0.0011093980865553021,
+      "total_grad_norm": 0.04682788011400307,
+      "prope_o_grad_norm": 0.006007238613949578,
+      "step_ms": 2054.12,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 102,
+      "loss": 0.0010937061160802841,
+      "total_grad_norm": 0.026398684505308526,
+      "prope_o_grad_norm": 0.0032034584357226075,
+      "step_ms": 2052.94,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 103,
+      "loss": 0.0010933091398328543,
+      "total_grad_norm": 0.01784083142972813,
+      "prope_o_grad_norm": 0.00308777881840538,
+      "step_ms": 2048.44,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 104,
+      "loss": 0.0011063211131840944,
+      "total_grad_norm": 0.0597549970569431,
+      "prope_o_grad_norm": 0.0072900919022453724,
+      "step_ms": 2046.97,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 105,
+      "loss": 0.0010711689246818423,
+      "total_grad_norm": 0.016246810236575236,
+      "prope_o_grad_norm": 0.002151094042487762,
+      "step_ms": 2050.47,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 106,
+      "loss": 0.0010711797513067722,
+      "total_grad_norm": 0.02185498819316984,
+      "prope_o_grad_norm": 0.0035727791138196858,
+      "step_ms": 2050.45,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 107,
+      "loss": 0.001062799128703773,
+      "total_grad_norm": 0.020538941978129582,
+      "prope_o_grad_norm": 0.0027144951143993653,
+      "step_ms": 2052.69,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 108,
+      "loss": 0.0010510045103728771,
+      "total_grad_norm": 0.012639170769893366,
+      "prope_o_grad_norm": 0.0018684047951948665,
+      "step_ms": 2049.48,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 109,
+      "loss": 0.0010579429799690843,
+      "total_grad_norm": 0.03700047626609047,
+      "prope_o_grad_norm": 0.004684341729483254,
+      "step_ms": 2049.72,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 110,
+      "loss": 0.0010460402118042111,
+      "total_grad_norm": 0.0405731975566001,
+      "prope_o_grad_norm": 0.005093897559387585,
+      "step_ms": 2049.94,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 111,
+      "loss": 0.0010481722420081496,
+      "total_grad_norm": 0.05855107029273214,
+      "prope_o_grad_norm": 0.00675705797482623,
+      "step_ms": 2047.53,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 112,
+      "loss": 0.0010297507978975773,
+      "total_grad_norm": 0.031575882032822813,
+      "prope_o_grad_norm": 0.004063210599022234,
+      "step_ms": 2048.72,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 113,
+      "loss": 0.0010209177853539586,
+      "total_grad_norm": 0.017724029100753057,
+      "prope_o_grad_norm": 0.0025361422009831922,
+      "step_ms": 2046.62,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 114,
+      "loss": 0.001019845949485898,
+      "total_grad_norm": 0.03131518545908393,
+      "prope_o_grad_norm": 0.003824269689135816,
+      "step_ms": 2259.31,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 115,
+      "loss": 0.0010105172405019403,
+      "total_grad_norm": 0.016646425604844136,
+      "prope_o_grad_norm": 0.0028308360386495243,
+      "step_ms": 2050.63,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 116,
+      "loss": 0.001002246979624033,
+      "total_grad_norm": 0.019904671191265554,
+      "prope_o_grad_norm": 0.002588166753083511,
+      "step_ms": 2059.49,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 117,
+      "loss": 0.0009969600941985846,
+      "total_grad_norm": 0.01824633043382748,
+      "prope_o_grad_norm": 0.0030965605969302448,
+      "step_ms": 2055.96,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 118,
+      "loss": 0.0009903199970722198,
+      "total_grad_norm": 0.013821167856258903,
+      "prope_o_grad_norm": 0.0019918417276841745,
+      "step_ms": 2051.14,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 119,
+      "loss": 0.0009830271592363715,
+      "total_grad_norm": 0.017417526511898603,
+      "prope_o_grad_norm": 0.002314958387805636,
+      "step_ms": 2047.54,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 120,
+      "loss": 0.0009794350480660796,
+      "total_grad_norm": 0.01268238910308876,
+      "prope_o_grad_norm": 0.0021143169269042597,
+      "step_ms": 2048.91,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 121,
+      "loss": 0.0009724980336613953,
+      "total_grad_norm": 0.01746890904737776,
+      "prope_o_grad_norm": 0.0020981608787212164,
+      "step_ms": 2046.7,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 122,
+      "loss": 0.0009693189640529454,
+      "total_grad_norm": 0.013846590072200383,
+      "prope_o_grad_norm": 0.0016924926496073342,
+      "step_ms": 2049.08,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 123,
+      "loss": 0.0009623861988075078,
+      "total_grad_norm": 0.01221767676729455,
+      "prope_o_grad_norm": 0.0019676790448751994,
+      "step_ms": 2050.18,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 124,
+      "loss": 0.0009600072517059743,
+      "total_grad_norm": 0.016136840556840688,
+      "prope_o_grad_norm": 0.002301311759549606,
+      "step_ms": 2046.72,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 125,
+      "loss": 0.0009500756859779358,
+      "total_grad_norm": 0.012182047276853344,
+      "prope_o_grad_norm": 0.0019177798672570443,
+      "step_ms": 2048.86,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 126,
+      "loss": 0.0009466573246754706,
+      "total_grad_norm": 0.018183523448715804,
+      "prope_o_grad_norm": 0.002756521040089595,
+      "step_ms": 2047.9,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 127,
+      "loss": 0.0009403049480170012,
+      "total_grad_norm": 0.011122263931143342,
+      "prope_o_grad_norm": 0.0016421320126072914,
+      "step_ms": 2049.67,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 128,
+      "loss": 0.0009371781488880515,
+      "total_grad_norm": 0.015417636904850514,
+      "prope_o_grad_norm": 0.002238288637155077,
+      "step_ms": 2052.42,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 129,
+      "loss": 0.0009334894712083042,
+      "total_grad_norm": 0.021310388177245322,
+      "prope_o_grad_norm": 0.0028420167287286292,
+      "step_ms": 2060.05,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 130,
+      "loss": 0.000931041082367301,
+      "total_grad_norm": 0.021995877604999076,
+      "prope_o_grad_norm": 0.002851100215797557,
+      "step_ms": 2048.41,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 131,
+      "loss": 0.000934827548917383,
+      "total_grad_norm": 0.04341282980854117,
+      "prope_o_grad_norm": 0.005217953055987457,
+      "step_ms": 2047.14,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 132,
+      "loss": 0.0009190787095576525,
+      "total_grad_norm": 0.018444302165086898,
+      "prope_o_grad_norm": 0.0023588036730911323,
+      "step_ms": 2054.86,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 133,
+      "loss": 0.0009170025587081909,
+      "total_grad_norm": 0.020633924981091435,
+      "prope_o_grad_norm": 0.0025769076293621664,
+      "step_ms": 2045.22,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 134,
+      "loss": 0.0009256794583052397,
+      "total_grad_norm": 0.054827442370825624,
+      "prope_o_grad_norm": 0.00668741523667693,
+      "step_ms": 2048.34,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 135,
+      "loss": 0.0009083684417419136,
+      "total_grad_norm": 0.01975697357249664,
+      "prope_o_grad_norm": 0.0023355864458628763,
+      "step_ms": 2052.08,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 136,
+      "loss": 0.0009188174735754728,
+      "total_grad_norm": 0.05150066060221269,
+      "prope_o_grad_norm": 0.005824755687900632,
+      "step_ms": 2050.61,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 137,
+      "loss": 0.0008987655164673924,
+      "total_grad_norm": 0.018224847060309607,
+      "prope_o_grad_norm": 0.0021756091498402663,
+      "step_ms": 2055.08,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 138,
+      "loss": 0.0009009630884975195,
+      "total_grad_norm": 0.03319896251594474,
+      "prope_o_grad_norm": 0.0037709258564476394,
+      "step_ms": 2049.28,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 139,
+      "loss": 0.0008971188217401505,
+      "total_grad_norm": 0.040554719624446914,
+      "prope_o_grad_norm": 0.004544677032850404,
+      "step_ms": 2047.9,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 140,
+      "loss": 0.0008869271259754896,
+      "total_grad_norm": 0.01256427242337864,
+      "prope_o_grad_norm": 0.0019296430645933294,
+      "step_ms": 2341.41,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 141,
+      "loss": 0.0008889915770851076,
+      "total_grad_norm": 0.04465050521554713,
+      "prope_o_grad_norm": 0.005153217029878397,
+      "step_ms": 2051.07,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 142,
+      "loss": 0.0008777759503573179,
+      "total_grad_norm": 0.014065763930666561,
+      "prope_o_grad_norm": 0.0017267506652581823,
+      "step_ms": 2049.66,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 143,
+      "loss": 0.0008789045386947691,
+      "total_grad_norm": 0.029682196603525616,
+      "prope_o_grad_norm": 0.004043084310492372,
+      "step_ms": 2049.56,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 144,
+      "loss": 0.0008717931341379881,
+      "total_grad_norm": 0.020093448431639075,
+      "prope_o_grad_norm": 0.00264286577810684,
+      "step_ms": 2049.02,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 145,
+      "loss": 0.0008691362454555929,
+      "total_grad_norm": 0.030185576988257024,
+      "prope_o_grad_norm": 0.00399167878771893,
+      "step_ms": 2046.81,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 146,
+      "loss": 0.0008643520995974541,
+      "total_grad_norm": 0.02371229818694516,
+      "prope_o_grad_norm": 0.0031925143925235376,
+      "step_ms": 2049.11,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 147,
+      "loss": 0.0008604457252658904,
+      "total_grad_norm": 0.01942698847159635,
+      "prope_o_grad_norm": 0.002376168675924469,
+      "step_ms": 2049.12,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 148,
+      "loss": 0.0008576686959713697,
+      "total_grad_norm": 0.02591168303006071,
+      "prope_o_grad_norm": 0.003463974026473071,
+      "step_ms": 2048.3,
+      "peak_mem_gb": 13.9
+    },
+    {
+      "step": 149,
+      "loss": 0.0008578143897466362,
+      "total_grad_norm": 0.018060262526272717,
+      "prope_o_grad_norm": 0.002272811894990611,
+      "step_ms": 2053.89,
+      "peak_mem_gb": 13.9
+    }
+  ]
+}
