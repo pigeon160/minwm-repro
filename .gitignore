@@ -1,0 +1,6 @@
+minWM/
+.venv/
+__pycache__/
+.pytest_cache/
+*.mp4
+checkpoints/
