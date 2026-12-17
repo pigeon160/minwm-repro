@@ -412,11 +412,20 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(line_buffering=True)
+
     args = parse_args()
     exit_code = 0
     try:
         _assert_not_drive_path(args.ckpt_dir, "--ckpt-dir")
         _ensure_minwm_on_path(args.minwm_dir)
+        colab_dir = str(Path(__file__).resolve().parent)
+        if colab_dir not in sys.path:
+            sys.path.insert(0, colab_dir)
+        from video_io import patch_result_writer_save_video
 
         if not torch.cuda.is_available():
             raise RuntimeError("[ERROR] 未检测到 CUDA GPU，拒绝静默回退至 CPU！")
@@ -473,6 +482,9 @@ def main() -> None:
 
         cfg = apply_overrides(load(str(cfg_path)), overrides)
 
+        video_io_meta: dict[str, Any] = {}
+        patch_result_writer_save_video(record=video_io_meta)
+
         torch.cuda.reset_peak_memory_stats()
         t0 = time.perf_counter()
         OffloadingInferencer = _build_offloading_inferencer_cls()
@@ -495,10 +507,10 @@ def main() -> None:
             "kv_cache_budget": kv_budget,
             "offload_before_decode": bool(args.offload_before_decode),
         }
-        print("[INFO] 推理前组件显存明细与 KV Cache 预算:")
-        print(json.dumps(mem_breakdown, indent=2, ensure_ascii=False))
-        print("[INFO] PRoPE (prope_o) 权重覆盖校验:")
-        print(json.dumps(prope_audit, indent=2, ensure_ascii=False))
+        print("[INFO] 推理前组件显存明细与 KV Cache 预算:", flush=True)
+        print(json.dumps(mem_breakdown, indent=2, ensure_ascii=False), flush=True)
+        print("[INFO] PRoPE (prope_o) 权重覆盖校验:", flush=True)
+        print(json.dumps(prope_audit, indent=2, ensure_ascii=False), flush=True)
         if not prope_audit["all_covered_nonzero"]:
             raise RuntimeError(
                 f"[ERROR] prope_o 权重未全部覆盖为非零有限值，拒绝继续推理: {prope_audit}"
@@ -529,6 +541,7 @@ def main() -> None:
             "stage": args.stage,
             "gpu_name": gpu_name,
             "active_attention_backend": active_backend,
+            "video_encode_backend": video_io_meta.get("video_encode_backend", "unknown"),
             "prefer_ema": args.stage == "stage3_ar_dmd",
             "checkpoint_probe": ema_probe,
             "prope_o_audit": prope_audit,

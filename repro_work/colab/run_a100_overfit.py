@@ -177,8 +177,11 @@ def _build_tiny_camera_lmdb(
     print(f"[INFO] 已构建极小 LMDB ({num_samples} 条样本, latents_shape={lat_shape}): {lmdb_dir}")
 
 
-def _save_decoded_video(vae, latent_fchw: torch.Tensor, out_mp4: Path, fps: int = 16) -> None:
-    import imageio.v2 as imageio
+def _save_decoded_video(vae, latent_fchw: torch.Tensor, out_mp4: Path, fps: int = 16) -> str:
+    colab_dir = str(Path(__file__).resolve().parent)
+    if colab_dir not in sys.path:
+        sys.path.insert(0, colab_dir)
+    from video_io import write_video_rgb_uint8
 
     with torch.no_grad():
         lat_cfhw = latent_fchw.permute(1, 0, 2, 3).contiguous()  # [C, F, H, W]
@@ -191,7 +194,9 @@ def _save_decoded_video(vae, latent_fchw: torch.Tensor, out_mp4: Path, fps: int 
             .cpu()
             .numpy()
         )
-    imageio.mimwrite(str(out_mp4), list(vid_u8), fps=fps, codec="libx264")
+    backend = write_video_rgb_uint8(vid_u8, out_mp4, fps=fps)
+    print(f"[INFO] 写出重建视频 ({backend}): {out_mp4}", flush=True)
+    return backend
 
 
 def _compute_grad_norms(model: torch.nn.Module) -> tuple[float, float]:
@@ -255,6 +260,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(line_buffering=True)
+
     args = parse_args()
     exit_code = 0
     try:
