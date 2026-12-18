@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "suite_name": "minwm_wan21_1.3b_phase5_locked_v1",
+  "description": "Phase 5 锁死的 Wan2.1-1.3B Action2V 4 维标准评测基准套件（固定 Prompt、seed=42、num_frames=36）。基于 Phase 4 压力测试翻车归因，保留 long_drift 与 occlusion_recovery 基准，并针对性升级 spatial_revisit（大角度+位移闭环）与 high_freq_action（跨因果块大幅转向与急停切换）。",
+  "defaults": {
+    "seed": 42,
+    "num_frames": 36,
+    "fps": 16,
+    "local_attn_size": 20,
+    "num_frame_per_block": 4,
+    "latent_h": 60,
+    "latent_w": 104,
+    "eviction_window_pixel_offset": [0, 5]
+  },
+  "dry_run_defaults": {
+    "seed": 42,
+    "num_frames": 12,
+    "fps": 16,
+    "local_attn_size": 8,
+    "num_frame_per_block": 4,
+    "latent_h": 8,
+    "latent_w": 12,
+    "eviction_window_pixel_offset": [0, 5]
+  },
+  "cases": [
+    {
+      "name": "long_drift",
+      "title": "超长 Rollout 漂移与驱逐边界基准 (36f 持续前进)",
+      "description": "持续向前推进 36 latent 帧（141 像素帧 ≈ 8.8s），于 LAT=20 / F=77 跨越 local_attn_size=20 滑动窗口驱逐边界，专门监测 F=77~82 驱逐边界闪屏/锐度谷值以及长程清晰度与色彩漂移。",
+      "design_rationale": "保留 Phase 4 已实锤的基准考题：L4 实测在 F=77~80 出现 3 帧瞬时骤糊与 F=78 全片最高运动 MAE 跳变（17.09），直接对应 blocks.py 中 sink_size=0 原地驱逐失配。",
+      "prompt": "A serene garden path winds through manicured greenery, leading toward a dark building adorned with framed insect displays, under a soft overcast sky. A wet brick pathway leads straight into the distance, flanked by detailed hedges, stone borders, and lush trees. Crisp natural textures, realistic lighting, steady first-person walkthrough.",
+      "seed": 42,
+      "num_frames": 36,
+      "trajectory": "w*35",
+      "revisit_latent_idx": null,
+      "dry_run": {
+        "num_frames": 12,
+        "trajectory": "w*11",
+        "revisit_latent_idx": null
+      }
+    },
+    {
+      "name": "spatial_revisit",
+      "title": "大角度与位移复合闭环重访基准 (42° 右转 + 前进离开后跨驱逐返航)",
+      "description": "先连续右转 42°（l*14）并沿新朝向前进 0.24 单位（w*3），将初始主景推出视场；随后精确后退 0.24 单位（s*3）并跨越 LAT=20 驱逐边界后左转 42°（j*14），于 LAT=34（F=133~136）以机器精度误差返回初始位姿 I_4。",
+      "design_rationale": "修正 Phase 4 中 w*17,s*17 位移幅度偏小导致原场景未彻底离场的问题；升级为 42° 大角度转向+平移复合闭环，同时引入像素级 PSNR/SSIM 与抗微小位移错位的低频/多尺度感知一致性联合评估。",
+      "prompt": "A quiet, rainy urban street in South Korea features reflective red tiles, distinct shopfronts with crisp Korean signs, stone bollards, and a solitary figure under an umbrella at a crosswalk. Rich architectural landmarks and sharp wet pavement reflections under soft diffused daylight.",
+      "seed": 42,
+      "num_frames": 36,
+      "trajectory": "l*14,w*3,s*3,j*14,w*1",
+      "revisit_latent_idx": 34,
+      "dry_run": {
+        "num_frames": 12,
+        "trajectory": "l*4,w*1,s*1,j*4,w*1",
+        "revisit_latent_idx": 10
+      }
+    },
+    {
+      "name": "high_freq_action",
+      "title": "跨块连续大幅转向与急停切换基准 (18°~24° 急转 + 急进急退)",
+      "description": "连续右转 18°（l*6）→ 骤然反向左转 24°（j*8）→ 急停转向并快速前进（w*4）→ 跨越 LAT=20 驱逐边界连续右转 18°（l*6）→ 急停快速后退（s*4）→ 连续左转 21°（j*7），全程考验 PRoPE 跨块响应极限与大角速度下驱逐稳定性。",
+      "design_rationale": "彻底修正 Phase 4 中 l*2,j*2（单向仅 6°）在单个 4 帧因果块内正反相互抵消的缺陷；改为跨因果块 18°~24° 连续大角速度转向与急停急进切换，并让大幅转向直接横跨 F=77 驱逐边界。",
+      "prompt": "A rainy modern urban street features tall glass-and-concrete buildings, crisp vertical window grids, wet asphalt, crosswalk stripes, and yellow-green roadside foliage under a gray overcast sky. High-contrast architectural lines, realistic handheld camera perspective.",
+      "seed": 42,
+      "num_frames": 36,
+      "trajectory": "l*6,j*8,w*4,l*6,s*4,j*7",
+      "revisit_latent_idx": null,
+      "dry_run": {
+        "num_frames": 12,
+        "trajectory": "l*4,j*4,w*3",
+        "revisit_latent_idx": null
+      }
+    },
+    {
+      "name": "occlusion_recovery",
+      "title": "大角度复合旋转遮挡后再扫回基准 (36° 左转 + 12° 俯仰闭环)",
+      "description": "先大幅左转 36°（j*12）并俯视 12°（k*4）使前景地标完全移出视场，再严格反向抬起 12°（i*4）并跨越 LAT=20 驱逐边界后右转 36°（l*12），于 LAT=32（F=125~128）精确扫回初始位姿 I_4。",
+      "design_rationale": "保留 Phase 4 头号高压力标杆考题：L4 实测清晰度保持率跌至 0.66x、F=37 起连续 85 帧锐度跌破 60%、F=77~80 驱逐谷值 167.2、透视关系出现微妙走形，是检验后续算法改进有效性的核心试金石。",
+      "prompt": "A serene mountain village road is framed by detailed traditional wooden houses, parked vintage cars along the roadside, snow-dusted stone walls, and distant misty pine peaks under a clear blue sky. Sharp foreground landmarks and clear depth cues.",
+      "seed": 42,
+      "num_frames": 36,
+      "trajectory": "j*12,k*4,i*4,l*12,w*3",
+      "revisit_latent_idx": 32,
+      "dry_run": {
+        "num_frames": 12,
+        "trajectory": "j*4,k*1,i*1,l*4,w*1",
+        "revisit_latent_idx": 10
+      }
+    }
+  ]
+}
