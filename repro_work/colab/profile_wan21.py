@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import torch
 import argparse
 import gc
 import json
