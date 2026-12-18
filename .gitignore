@@ -5,3 +5,5 @@ __pycache__/
 *.mp4
 checkpoints/
 repro_work/docs/refs/
+
+*:Zone.Identifier
