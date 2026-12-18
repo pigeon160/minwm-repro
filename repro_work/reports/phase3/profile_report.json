@@ -1,0 +1,350 @@
+{
+  "mode": "all",
+  "dry_run_cpu": false,
+  "env": {
+    "timestamp_utc": "2026-12-18T10:00:58.393555+00:00",
+    "python_version": "3.13.18",
+    "torch_version": "2.14.1+cu130",
+    "cuda_version": "13.0",
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "gpu_memory_gib": 79.25,
+    "gpu_capability": [
+      8,
+      0
+    ],
+    "flash_attn_2_available": false,
+    "flash_attn_3_available": false,
+    "flex_attention_available": true,
+    "active_attention_backend": "sdpa_fallback",
+    "minwm_dir": "/content/minwm_workspace/minWM"
+  },
+  "infer": {
+    "text_encode_mode": "cpu_offload_on_demand",
+    "stages_ms": {
+      "text_encode_ms": 11742.09,
+      "kv_cache_alloc_ms": 49.151,
+      "dit_all_blocks_ms": 16878.378,
+      "vae_first_block_4f_ms": 900.53,
+      "vae_full_20f_ms": 2941.873,
+      "total_e2e_ms": 31611.492
+    },
+    "memory_gib": {
+      "text_encode_peak_gib": 13.839,
+      "kv_cache_delta_gib": 10.7996,
+      "dit_peak_gib": 14.164,
+      "vae_decode_peak_gib": 7.115
+    },
+    "latency_and_fps": {
+      "ttft_denoise_only_s": 7.0753,
+      "ttft_denoise_plus_refresh_s": 7.3527,
+      "ttft_e2e_s": 19.7671,
+      "paper_table1_a800_ref_s": 1.137,
+      "steady_block_ms": 2381.418,
+      "steady_fps_dit_only": 6.719,
+      "steady_fps_e2e": 3.885
+    },
+    "per_block_breakdown": [
+      {
+        "block_idx": 0,
+        "frames": [
+          0,
+          4
+        ],
+        "eviction_active": false,
+        "denoise_4step_ms": 7075.329,
+        "refresh_cache_ms": 277.379,
+        "total_block_ms": 7352.708,
+        "peak_mem_gib": 14.163
+      },
+      {
+        "block_idx": 1,
+        "frames": [
+          4,
+          8
+        ],
+        "eviction_active": false,
+        "denoise_4step_ms": 1491.632,
+        "refresh_cache_ms": 377.386,
+        "total_block_ms": 1869.018,
+        "peak_mem_gib": 14.164
+      },
+      {
+        "block_idx": 2,
+        "frames": [
+          8,
+          12
+        ],
+        "eviction_active": false,
+        "denoise_4step_ms": 1735.602,
+        "refresh_cache_ms": 432.728,
+        "total_block_ms": 2168.331,
+        "peak_mem_gib": 14.164
+      },
+      {
+        "block_idx": 3,
+        "frames": [
+          12,
+          16
+        ],
+        "eviction_active": false,
+        "denoise_4step_ms": 2038.371,
+        "refresh_cache_ms": 508.912,
+        "total_block_ms": 2547.283,
+        "peak_mem_gib": 14.164
+      },
+      {
+        "block_idx": 4,
+        "frames": [
+          16,
+          20
+        ],
+        "eviction_active": false,
+        "denoise_4step_ms": 2353.06,
+        "refresh_cache_ms": 587.978,
+        "total_block_ms": 2941.038,
+        "peak_mem_gib": 14.164
+      }
+    ],
+    "dit_module_breakdown": {
+      "measured_module_sum_ms": 13666.614,
+      "modules": {
+        "self_attn": {
+          "total_ms": 12039.957,
+          "calls": 750,
+          "avg_ms_per_call": 16.0533,
+          "share_pct": 88.1
+        },
+        "cross_attn": {
+          "total_ms": 504.118,
+          "calls": 750,
+          "avg_ms_per_call": 0.6722,
+          "share_pct": 3.69
+        },
+        "ffn": {
+          "total_ms": 1122.539,
+          "calls": 750,
+          "avg_ms_per_call": 1.4967,
+          "share_pct": 8.21
+        }
+      }
+    },
+    "top_15_kernels_block1": [
+      {
+        "name": "aten::_flash_attention_forward",
+        "calls": 360,
+        "self_cuda_ms": 632.48,
+        "self_cpu_ms": 7.703,
+        "share_pct": 22.86
+      },
+      {
+        "name": "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<128, 128, 64, 4, false, false, cutlass::bfloat16_t, Flash_k",
+        "calls": 360,
+        "self_cuda_ms": 632.48,
+        "self_cpu_ms": 0.0,
+        "share_pct": 22.86
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 1104,
+        "self_cuda_ms": 273.535,
+        "self_cpu_ms": 40.259,
+        "share_pct": 9.89
+      },
+      {
+        "name": "ampere_bf16_s16816gemm_bf16_128x256_ldg8_relu_f2f_stages_64x3_tn",
+        "calls": 960,
+        "self_cuda_ms": 190.113,
+        "self_cpu_ms": 0.0,
+        "share_pct": 6.87
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 4734,
+        "self_cuda_ms": 131.286,
+        "self_cpu_ms": 43.901,
+        "share_pct": 4.74
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 840,
+        "self_cuda_ms": 87.602,
+        "self_cpu_ms": 61.493,
+        "share_pct": 3.17
+      },
+      {
+        "name": "ampere_bf16_s16816gemm_bf16_256x128_ldg8_relu_f2f_stages_32x3_tn",
+        "calls": 120,
+        "self_cuda_ms": 82.836,
+        "self_cpu_ms": 0.0,
+        "share_pct": 2.99
+      },
+      {
+        "name": "aten::mul",
+        "calls": 1949,
+        "self_cuda_ms": 79.398,
+        "self_cpu_ms": 25.808,
+        "share_pct": 2.87
+      },
+      {
+        "name": "aten::cat",
+        "calls": 1232,
+        "self_cuda_ms": 67.958,
+        "self_cpu_ms": 28.261,
+        "share_pct": 2.46
+      },
+      {
+        "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_32x1_tn_align2>(cutlass_80_wmma_tensorop_bf16",
+        "calls": 360,
+        "self_cuda_ms": 61.621,
+        "self_cpu_ms": 0.0,
+        "share_pct": 2.23
+      },
+      {
+        "name": "Memcpy DtoD (Device -> Device)",
+        "calls": 736,
+        "self_cuda_ms": 48.209,
+        "self_cpu_ms": 0.0,
+        "share_pct": 1.74
+      },
+      {
+        "name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+        "calls": 1820,
+        "self_cuda_ms": 46.811,
+        "self_cpu_ms": 0.0,
+        "share_pct": 1.69
+      },
+      {
+        "name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, ",
+        "calls": 850,
+        "self_cuda_ms": 38.908,
+        "self_cpu_ms": 0.0,
+        "share_pct": 1.41
+      },
+      {
+        "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}:",
+        "calls": 972,
+        "self_cuda_ms": 38.894,
+        "self_cpu_ms": 0.0,
+        "share_pct": 1.41
+      },
+      {
+        "name": "aten::add",
+        "calls": 1455,
+        "self_cuda_ms": 30.15,
+        "self_cpu_ms": 21.586,
+        "share_pct": 1.09
+      }
+    ],
+    "frame_sweep": [
+      {
+        "num_latent_frames": 8,
+        "num_pixel_frames": 29,
+        "eviction_triggered": false,
+        "status": "ok",
+        "kv_cache_delta_gib": 10.7996,
+        "peak_mem_gib": 14.159,
+        "total_dit_ms": 3190.919,
+        "ms_per_latent_frame": 398.865,
+        "steady_fps_dit_only": 8.981
+      },
+      {
+        "num_latent_frames": 12,
+        "num_pixel_frames": 45,
+        "eviction_triggered": false,
+        "status": "ok",
+        "kv_cache_delta_gib": 10.7996,
+        "peak_mem_gib": 14.161,
+        "total_dit_ms": 5362.69,
+        "ms_per_latent_frame": 446.891,
+        "steady_fps_dit_only": 8.094
+      },
+      {
+        "num_latent_frames": 20,
+        "num_pixel_frames": 77,
+        "eviction_triggered": false,
+        "status": "ok",
+        "kv_cache_delta_gib": 10.7996,
+        "peak_mem_gib": 14.164,
+        "total_dit_ms": 16878.378,
+        "ms_per_latent_frame": 843.919,
+        "steady_fps_dit_only": 6.719
+      },
+      {
+        "num_latent_frames": 28,
+        "num_pixel_frames": 109,
+        "eviction_triggered": true,
+        "status": "ok",
+        "kv_cache_delta_gib": 10.7996,
+        "peak_mem_gib": 14.167,
+        "total_dit_ms": 16824.078,
+        "ms_per_latent_frame": 600.86,
+        "steady_fps_dit_only": 6.228
+      }
+    ]
+  },
+  "train": {
+    "configs": [
+      {
+        "name": "overfit_256x448_12f",
+        "resolution_hw": [
+          256,
+          448
+        ],
+        "num_latent_frames": 12,
+        "num_pixel_frames": 45,
+        "status": "ok",
+        "step0_compile_inclusive": {
+          "step": 0,
+          "forward_ms": 17259.387,
+          "backward_ms": 10483.064,
+          "optim_ms": 254.205,
+          "total_ms": 27996.656,
+          "peak_mem_gib": 13.896,
+          "loss": 3.352031
+        },
+        "steady_avg": {
+          "warmup_steps": 2,
+          "measure_steps": 5,
+          "forward_ms": 414.54,
+          "backward_ms": 1308.867,
+          "optim_ms": 57.045,
+          "total_ms": 1780.452,
+          "peak_mem_gib": 13.896,
+          "latent_frames_per_sec": 6.74,
+          "pixel_frames_per_sec": 25.274
+        }
+      },
+      {
+        "name": "fullres_480x832_20f",
+        "resolution_hw": [
+          480,
+          832
+        ],
+        "num_latent_frames": 20,
+        "num_pixel_frames": 77,
+        "status": "ok",
+        "step0_compile_inclusive": {
+          "step": 0,
+          "forward_ms": 19678.613,
+          "backward_ms": 18528.307,
+          "optim_ms": 91.513,
+          "total_ms": 38298.433,
+          "peak_mem_gib": 17.548,
+          "loss": 2.228435
+        },
+        "steady_avg": {
+          "warmup_steps": 2,
+          "measure_steps": 5,
+          "forward_ms": 4578.474,
+          "backward_ms": 18465.345,
+          "optim_ms": 57.412,
+          "total_ms": 23101.231,
+          "peak_mem_gib": 23.098,
+          "latent_frames_per_sec": 0.866,
+          "pixel_frames_per_sec": 3.333
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "python_version": "3.13.18",
+  "torch_version": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "cuda_available": true,
+  "bf16_supported": true,
+  "gpu_name": "NVIDIA A100-SXM4-80GB",
+  "gpu_capability": [
+    8,
+    0
+  ],
+  "gpu_memory_gb": 79.25,
+  "minwm_file": "/content/minwm_workspace/minWM/minwm/__init__.py",
+  "minwm_commit": "2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff",
+  "ckpt_dir": "/content/checkpoints",
+  "flash_attn_install_status": "skipped_by_flag",
+  "flash_attn_2_available": false,
+  "flash_attn_3_available": false,
+  "flex_attention_available": true,
+  "active_wan_attention_backend": "sdpa_fallback",
+  "expected_backend_note": "sdpa_and_flex_fallback"
+}
