@@ -213,3 +213,58 @@
 | **④ 稳态 DiT FPS（均值 / 变化率）** | **`1.750 fps`**（`0%`） | `1.724 fps`（`-1.49%`） | `1.616 fps`（`-7.66%`） | `exp02` 同步 PCIe 归档带来 ~5.6–7.7% 降速 |
 | **④ DiT 峰值显存（L4 22 GiB）** | **`13.93 GiB`** | **`13.93 GiB`**（`+0.0`） | **`13.93 GiB`**（`+0.0`） | 两组实验均严格实现 GPU 显存零增长 |
 | **终审结论** | **官方基线（保留）** | **`Conditional Fail`**（不替换） | **`Weak Positive`**（不替换） | 形成完整因果诊断闭环 |
+
+---
+
+## 4. 消融实验：`exp01b_rope_remapped_sink`（Attention Sink + 动态合法时间 RoPE 重映射）
+
+### 4.1 单变量消融假设（Hypothesis）
+- **核心科学问题**：`exp01_attn_sink` 彻底消除了 5 秒处闪屏（谷值 `0.6344 -> 0.9118`、MAE `14.72 -> 10.69`），但 5 秒后在 `long_drift` 与 `occlusion_recovery` 出现延迟持续变糊（保持率 `1.0204x -> 0.8827x`，骤糊 `88f -> 106f`）。该糊化究竟主要由 **① 槽位 0 静态 `t=0` 引发的 $\Delta t = 21\sim 35$ RoPE 超窗外推**造成，还是主要由 **② 远离起点后无条件钉死第 0 帧带来的跨场景内容失配**造成？
+- **严格单变量改动**：
+  - 保留 `exp01_attn_sink` 的原生 `sink_size=1` 双套缓存锁步保留框架（`kv_cache["v"]` 与 `prope_kv_cache["k"/"v"]` 槽位 0 原样不动，总槽位严格维持 20 帧）；
+  - 仅在 `BLK00` 结束后对 30 层第 0 帧原始 `kv_cache["k"]`（`t_src=0`）保存一份只读 GPU 快照（约 `137 MiB`，零 PCIe 同步开销；每次新考题 `on_cache_init` 自动释放）；
+  - 进入驱逐期（`f_start > 16`，即 `BLK05..BLK08`）后，在每块 `on_before_block`（全部 4 步去噪前）将槽位 0 的前 `44` 维时间通道从**原始 `t_src=0` 快照**一次性乘以相位差 $\text{freqs}_T[t_{\text{dst}}] \cdot \overline{\text{freqs}_T[0]}$，其中 `t_dst = f_start - 16`（`BLK05->4`, `BLK06->8`, `BLK07->12`, `BLK08->16`），紧接滚动历史最老帧（`5/9/13/17`），使窗口内 16 帧历史时间索引单调连续、零碰撞、$\Delta t \in [16, 19]$ 全程合法且无累乘漂移。
+- **向后续 `exp03`（Sink + Pose Retrieval 合体）的承接条件**：
+  - 若 `exp01b` 在保住 `exp01` 5 秒驱逐红利的同时，清晰度保持率回升至 `≥ 0.97x`（彻底消除 `long_drift`/`occlusion_recovery` 延迟变糊），说明糊化主因确为 RoPE 外推——则 **`exp01b` 可直接作为新底座，合体 `exp02`（异步归档 + 更大/更近召回）推进 `exp03`**；
+  - 若 `exp01b` 在 `long_drift`/`occlusion_recovery` 仍明显变糊，则实锤跨场景内容失配是主因——`exp03` 必须放弃无条件钉死第 0 帧，改为“按内容/位姿门控的条件 Sink”。
+
+### 4.2 插件实现路径与 L4 启动命令
+- 实现文件：[exp01b_rope_remapped_sink.py](file:///home/pigeon/ml-week/minwm_workspace/repro_work/experiments/exp01b_rope_remapped_sink.py)
+- Colab L4 实跑命令：
+  ```bash
+  python3 repro_work/eval/run_eval.py \
+    --variant exp01b_rope_remapped_sink \
+    --variant-plugin repro_work/experiments/exp01b_rope_remapped_sink.py \
+    --baseline-report repro_work/reports/phase5/eval_report.json \
+    --output-dir /content/repro_outputs/phase6_exp01b_rope_remapped_sink \
+    --drive-out /content/drive/MyDrive/minwm_repro/phase6 \
+    --skip-download
+  ```
+
+### 4.3 预注册合格线（对照 `baseline` 与 `exp01_attn_sink`）
+
+| 检查项 | 类别 | `baseline` | `exp01_attn_sink` | `exp01b_rope_remapped_sink` 预注册合格线 |
+| --- | --- | --- | --- | --- |
+| 黑帧 / 过曝 / NaN / 哈希锁 / 自证 | **硬门禁** | 全通过 | 全通过 | `hard_failure_free=True`，`harness.sha256` `verified`，4 题打印 `[EXP01B_ROPE_REMAPPED_SINK] 自证通过` |
+| DiT 峰值显存 | **硬门禁** | `13.93 GiB` | `13.93 GiB` | `≤ 14.3 GiB`（仅增 1 帧 30 层 `k` 只读快照约 `0.13 GiB`） |
+| 稳态 DiT FPS | **硬门禁** | `1.75 fps` | `1.724 fps` | `≥ 1.65 fps`（降幅 `< 6%`，纯 GPU 原地重映射无 PCIe 搬运） |
+| **主目标①：守住 5s 驱逐边界红利** | **核心胜负线** | `0.6344` / `14.72` | `0.9118` / `10.69` | 驱逐锐度谷值比 `≥ 0.85` 且突变 MAE 均值 `≤ 12.0` |
+| **主目标②：根治 5s 后延迟持续变糊** | **核心胜负线** | `1.0204x` / `88f` | `0.8827x` / `106f` | 清晰度保持率回升至 **`≥ 0.97x`**（`long_drift ≥ 1.05x`、`occlusion_recovery ≥ 0.62x`），总骤糊帧 `≤ 90f` |
+| 副效应保护（重访感知分） | **防退化线** | `0.430` | `0.439` | `≥ 0.430`（不低于基线，争取维持或超过 `exp01`） |
+
+### 4.4 实测 A/B 结果（待 Colab L4 实跑回填）
+
+| 维度 | 指标 | `baseline` | `exp01_attn_sink` | `exp01b_rope_remapped_sink` | Δ vs `baseline` | 是否达标 |
+| --- | --- | --- | --- | --- | --- | --- |
+| ① 驱逐边界冲击 | 锐度谷值比（均值 / 最差） | `0.6344` / `0.3799` | `0.9118` / `0.8550` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ① 驱逐边界冲击 | 突变 MAE 峰值（均值 / 最差） | `14.7198` / `17.0867` | `10.6930` / `15.2918` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ② 清晰度保持率 | 保持率（均值 / 最差） / 骤糊总帧数 | `1.0204x` / `0.6621x` \| `88f` | `0.8827x` / `0.4148x` \| `106f` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ③ 重访一致性 | PSNR / SSIM \| 感知综合分 | `10.064 dB` / `0.2754` \| `0.430` | `10.716 dB` / `0.2956` \| `0.439` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ④ 硬件效率 | 稳态 DiT FPS / DiT 峰值显存 | `1.75 fps` / `13.93 GiB` | `1.724 fps` / `13.93 GiB` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+
+### 4.5 人工观片复盘区（待 L4 产出 `*_hud.mp4` 后填写）
+- `long_drift`（重点看 5s 处是否仍无闪屏，以及 5s 后是否彻底消除 `exp01` 持续变糊）：`[待人工观片填写]`
+- `spatial_revisit`（重点看清晰度与重访还原）：`[待人工观片填写]`
+- `high_freq_action`（重点看跨驱逐急转是否自然无拖影）：`[待人工观片填写]`
+- `occlusion_recovery`（重点看 5s 后是否恢复至 `baseline` 级清晰度且重访更稳）：`[待人工观片填写]`
+- **终审结论与 `exp03` 拍板**：`[待定：PASS -> 进 exp03 / FAIL -> 转向条件 Sink]`
