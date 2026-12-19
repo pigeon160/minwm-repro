@@ -141,4 +141,5 @@ python3 repro_work/eval/run_eval.py \
 
 ## 致谢
 
-本项目基于 [shengshu-ai/minWM](https://github.com/shengshu-ai/minWM)（Commit `2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff`）与 [Wan2.1](https://github.com/Wan-Video/Wan2.1) 开展学习与复现，感谢上游作者开源完整的模型代码与权重。
+- 本项目基于 [shengshu-ai/minWM](https://github.com/shengshu-ai/minWM)（Commit `2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff`）与 [Wan2.1](https://github.com/Wan-Video/Wan2.1) 开展学习与复现，感谢上游作者开源完整的模型代码与权重。
+- 感谢 Gemini 在本次源码梳理、测试脚本编写、实验排查与文档整理过程中的协助。
