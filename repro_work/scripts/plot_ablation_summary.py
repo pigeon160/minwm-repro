@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-quality ablation overview figure from archived eval_report.json files.
+"""Generate a clean ablation summary figure from archived eval_report.json files.
 
 Reads exact metrics directly from the 5 archived Phase 5/6 JSON reports without
 hardcoding any experimental numbers.
@@ -101,31 +101,28 @@ def build_figure(reports: Dict[str, Dict[str, Any]], out_path: Path, dpi: int = 
     base_fps = reports["baseline"]["aggregate"]["dim4_hardware_efficiency"]["dit_steady_fps_mean"]
     base_mem = reports["baseline"]["aggregate"]["dim4_hardware_efficiency"]["dit_peak_mem_gib_max"]
 
-    # Highlight delayed-blur regression zone (< 0.969x pre-registered guard)
+    # Highlight delayed-blur regression zone (< 0.969x guard)
     guard_y = 0.969
-    ax_pareto.axhspan(0.84, guard_y, color="#FEE2E2", alpha=0.52, zorder=0)
+    ax_pareto.axhspan(0.84, guard_y, color="#FEE2E2", alpha=0.45, zorder=0)
     ax_pareto.axhline(
         guard_y,
         color="#DC2626",
         linestyle="--",
-        linewidth=1.1,
-        alpha=0.8,
+        linewidth=1.0,
+        alpha=0.75,
         zorder=1,
     )
     ax_pareto.text(
         0.598,
         0.852,
-        "Delayed Blur Zone (< 0.969x guard)\nCaused by Δt > 20 temporal RoPE OOD",
-        fontsize=8.3,
+        "Sharpness retention < 0.969x\n(Δt > 20 temporal RoPE OOD)",
+        fontsize=8.2,
         color="#991B1B",
         va="bottom",
         ha="left",
         bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.8),
         zorder=2,
     )
-
-    # Subtle highlight for Pareto-optimal region
-    ax_pareto.axvspan(0.88, 1.00, ymin=(guard_y - 0.84) / (1.075 - 0.84), ymax=1.0, color="#ECFDF5", alpha=0.65, zorder=0)
 
     # Extract coordinates directly from JSON
     coords: Dict[str, Dict[str, float]] = {}
@@ -198,10 +195,10 @@ def build_figure(reports: Dict[str, Dict[str, Any]], out_path: Path, dpi: int = 
     # Plot each variant
     styles = {
         "baseline": dict(color="#64748B", marker="o", s=95, edgecolors="#1E293B", linewidths=1.2, zorder=5),
-        "exp01": dict(color="#EF4444", marker="X", s=115, edgecolors="#7F1D1D", linewidths=1.1, zorder=5),
+        "exp01": dict(color="#EF4444", marker="X", s=110, edgecolors="#7F1D1D", linewidths=1.1, zorder=5),
         "exp02": dict(color="#3B82F6", marker="s", s=85, edgecolors="#1E3A8A", linewidths=1.1, zorder=5),
         "exp03": dict(color="#8B5CF6", marker="D", s=95, edgecolors="#4C1D95", linewidths=1.1, zorder=6),
-        "exp01b": dict(color="#10B981", marker="*", s=340, edgecolors="#064E3B", linewidths=1.3, zorder=7),
+        "exp01b": dict(color="#10B981", marker="o", s=135, edgecolors="#064E3B", linewidths=1.5, zorder=7),
     }
 
     for key in ["baseline", "exp02", "exp01", "exp03", "exp01b"]:
@@ -233,9 +230,9 @@ def build_figure(reports: Dict[str, Dict[str, Any]], out_path: Path, dpi: int = 
         "exp01": (
             (0.892, 0.868),
             "right",
-            f"exp01 (Static Attn Sink)\n"
+            f"exp01 (Static Sink)\n"
             f"Trough {coords['exp01']['x']:.4f} | Ret {coords['exp01']['y']:.4f}x\n"
-            f"Conditional Fail (Blur)",
+            f"{coords['exp01']['fps']:.2f} fps ({coords['exp01']['fps_pct']:+.1f}%)",
             "#FEF2F2",
             "#FCA5A5",
             "#991B1B",
@@ -253,7 +250,7 @@ def build_figure(reports: Dict[str, Dict[str, Any]], out_path: Path, dpi: int = 
         "exp01b": (
             (0.905, 1.054),
             "right",
-            f"★ exp01b (Pareto Champion)\n"
+            f"exp01b (RoPE-Remapped Sink)\n"
             f"Trough {coords['exp01b']['x']:.4f} | Ret {coords['exp01b']['y']:.4f}x\n"
             f"{coords['exp01b']['fps']:.2f} fps ({coords['exp01b']['fps_pct']:+.1f}%) | +{coords['exp01b']['mem_delta']:.3f} GiB",
             "#ECFDF5",
@@ -282,7 +279,7 @@ def build_figure(reports: Dict[str, Dict[str, Any]], out_path: Path, dpi: int = 
     ax_pareto.set_ylim(0.84, 1.078)
     ax_pareto.set_xlabel("5s Eviction Sharpness Trough Ratio (Mean, Higher ↑)")
     ax_pareto.set_ylabel("Long-Rollout Sharpness Retention Ratio (Mean, Higher ↑)")
-    ax_pareto.set_title("A. 5-Way Controlled Ablation (Pareto Frontier)", loc="left", pad=9)
+    ax_pareto.set_title("A. 5-Variant Comparison: Eviction Trough vs. Sharpness Retention", loc="left", pad=9)
     ax_pareto.grid(True, linestyle=":", linewidth=0.7, color="#CBD5E1", alpha=0.85, zorder=0)
     ax_pareto.spines["top"].set_visible(False)
     ax_pareto.spines["right"].set_visible(False)
@@ -421,8 +418,8 @@ def build_figure(reports: Dict[str, Dict[str, Any]], out_path: Path, dpi: int = 
 
     # Overall title & subtitle
     fig.suptitle(
-        "minWM (Wan2.1-1.3B Action2V): Training-Free Long-Horizon KV Eviction Optimization",
-        fontsize=13.5,
+        "minWM (Wan2.1-1.3B Action2V): KV-Cache Eviction Experiment Log",
+        fontsize=13.2,
         fontweight="bold",
         y=0.962,
         color="#0F172A",
@@ -430,9 +427,9 @@ def build_figure(reports: Dict[str, Dict[str, Any]], out_path: Path, dpi: int = 
     fig.text(
         0.5,
         0.916,
-        "Locked Phase 5 Harness (4 Cases × 36 Latent Frames, NVIDIA L4 22.03 GiB, sdpa_fallback, seed=42)  |  "
+        "4 Locked Trajectories × 36 Latent Frames (NVIDIA L4 22.03 GiB, sdpa_fallback, seed=42)  |  "
         f"exp01b: Trough {coords['baseline']['x']:.4f} → {coords['exp01b']['x']:.4f}, "
-        f"MAE {coords['baseline']['mae']:.2f} → {coords['exp01b']['mae']:.2f} (-35.2%), "
+        f"MAE {coords['baseline']['mae']:.2f} → {coords['exp01b']['mae']:.2f}, "
         f"Retention {coords['exp01b']['y']:.4f}x",
         ha="center",
         va="center",
