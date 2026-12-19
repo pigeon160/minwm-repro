@@ -1,5 +1,7 @@
 # minWM (`Wan2.1-1.3B` Action2V): Reproducible Audit & Training-Free Long-Horizon KV Eviction Optimization
 
+**English** | [简体中文](README_CN.md)
+
 [![Upstream](https://img.shields.io/badge/Upstream-shengshu--ai%2FminWM-1E293B?style=flat-square)](https://github.com/shengshu-ai/minWM)
 [![Model](https://img.shields.io/badge/Backbone-Wan2.1--1.3B%20Action2V%20%2B%20PRoPE-0F766E?style=flat-square)](#)
 [![Eval Harness](https://img.shields.io/badge/Eval%20Harness-SHA--256%20Locked-059669?style=flat-square)](repro_work/eval/harness.sha256)
@@ -96,7 +98,8 @@ All metrics below are taken verbatim from the 5 archived JSON reports under `rep
 
 ```text
 minwm_workspace/
-├── README.md                                  # Project overview (this file)
+├── README.md                                  # Project overview in English (this file)
+├── README_CN.md                               # Project overview in Simplified Chinese
 ├── AGENTS.md                                  # Engineering & non-intrusion workspace guardrails
 ├── REPRO_SPEC.md                              # 5-phase reproduction protocol specification
 ├── minWM/                                     # Upstream shengshu-ai/minWM (gitignored, strictly read-only)
