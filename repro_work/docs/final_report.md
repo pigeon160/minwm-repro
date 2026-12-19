@@ -2,7 +2,7 @@
 
 > **项目跨度**：Phase 1（源码考古与环境冻结）→ Phase 6（五方受控消融与冠军定型）  
 > **上游只读基线**：`shengshu-ai/minWM`（分支 `main`，精确 Commit `2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff`，`git -C ./minWM status --short` 全程为空）  
-> **最终冠军方案**：**`exp01b_rope_remapped_sink`**（[exp01b_rope_remapped_sink.py](file:///home/pigeon/ml-week/minwm_workspace/repro_work/experiments/exp01b_rope_remapped_sink.py)）——以 `+0.134 GiB` 显存与 `-1.60%` 速度代价，将 5 秒跨窗驱逐锐度谷值从 `0.6344` 拉升至 **`0.9410`**（`+0.3066`）、突变 MAE 从 `14.72` 压降至 **`9.54`**（`-35.2%`），并将整体清晰度保持率反超基线至 **`1.0285x`**。
+> **最终冠军方案**：**`exp01b_rope_remapped_sink`**（[exp01b_rope_remapped_sink.py](../experiments/exp01b_rope_remapped_sink.py)）——以 `+0.134 GiB` 显存与 `-1.60%` 速度代价，将 5 秒跨窗驱逐锐度谷值从 `0.6344` 拉升至 **`0.9410`**（`+0.3066`）、突变 MAE 从 `14.72` 压降至 **`9.54`**（`-35.2%`），并将整体清晰度保持率反超基线至 **`1.0285x`**。
 
 ---
 
@@ -11,7 +11,7 @@
 本项目聚焦 `shengshu-ai/minWM` 的 **`Wan2.1-1.3B`（Action2V + PRoPE 相机控制）** 支线，在“**本地纯 CPU 开发机 + Google Colab L4 (22.03 GiB) / A100**”双端算力拓扑下，完成从源码机制审计、硬不变量验证、硬件级 Profiling、压力测试归因、只读评测锁死到受控算法优化的完整科研闭环：
 
 1. **上游仓库绝对只读**：严禁修改 `./minWM/` 任何文件；全部测试、脚本、文档与 Phase 6 实验插件物理隔离于 `repro_work/` 下，通过 `PYTHONPATH` 与运行期 Monkey-Patch / Hook 零侵入接入。
-2. **评测裁判尺物理锁死**：Phase 5 构建纯 NumPy 零外网依赖的 4 考题 × 4 维评测脚手架（`repro_work/eval/`），由 [harness.sha256](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/harness.sha256) 与 [lock_harness.sh](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/lock_harness.sh) 锁死；`run_eval.py` 每次运行前自动核验全部 5 个核心文件的 SHA-256 哈希，杜绝评测口径漂移。
+2. **评测裁判尺物理锁死**：Phase 5 构建纯 NumPy 零外网依赖的 4 考题 × 4 维评测脚手架（`repro_work/eval/`），由 [harness.sha256](../eval/harness.sha256) 与 [lock_harness.sh](../eval/lock_harness.sh) 锁死；`run_eval.py` 每次运行前自动核验全部 5 个核心文件的 SHA-256 哈希，杜绝评测口径漂移。
 3. **Colab 防烧钱与显存红线**：大模型权重仅落盘临时 SSD（`/content/checkpoints`），严禁写入 Google Drive；不源码编译 `flash-attn`，显式记录 `sdpa_fallback` 与 `flex_attention` 后端状态，零静默降级。
 
 ---
@@ -19,9 +19,9 @@
 ## 2. 全链路工程验证与 L4 显存 / 性能画像（Phase 1–3）
 
 ### 2.1 Phase 1–2：核心机制冻结与硬不变量闭环
-- **源码考古与张量流**：完成 [env_manifest.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/docs/env_manifest.md) 与 [tensor_flow.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/docs/tensor_flow.md)，定位 3D Causal VAE 流式切片、DiT PRoPE 相机条件注入、Block-wise 因果掩码、Rolling KV Cache 与 3D RoPE 五大承重墙模块。
+- **源码考古与张量流**：完成 [env_manifest.md](env_manifest.md) 与 [tensor_flow.md](tensor_flow.md)，定位 3D Causal VAE 流式切片、DiT PRoPE 相机条件注入、Block-wise 因果掩码、Rolling KV Cache 与 3D RoPE 五大承重墙模块。
 - **纯 CPU 缩微硬不变量测试**：`repro_work/tests/` 下因果性、KV/VAE 缓存等价性与蒸馏梯度流 3 组 `pytest` 全绿。
-- **双卡最小闭环**（[phase2_summary.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/docs/phase2_summary.md)）：
+- **双卡最小闭环**（[phase2_summary.md](phase2_summary.md)）：
   - **L4 4-Step DMD Sanity**：`stage3_ar_dmd/model.pt` 仅含 `["generator"]` 键，60/60 `prope_o` 参数全部非零有限；2 样本 77 像素帧全部通过质量审计。
   - **A100 40GB 1-Batch Overfit**：150 步训练 Loss 从 `0.355307` 降至 `0.000858`（下降比 `0.0025`），`prope_o_grad_norm` 全程畅通，峰值显存 `13.90 GB`。
 
@@ -38,10 +38,10 @@
 
 ## 3. Phase 4–5：压力测试故障定性与锁死基准
 
-通过 Phase 4 压力测试与人工一手观片（[failure_analysis.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/docs/failure_analysis.md)），并升级锁死为 Phase 5 4 考题基准（[eval_protocol.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/docs/eval_protocol.md)、[eval_summary.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase5/eval_summary.md)），精准捕获两大核心翻车边界：
+通过 Phase 4 压力测试与人工一手观片（[failure_analysis.md](failure_analysis.md)），并升级锁死为 Phase 5 4 考题基准（[eval_protocol.md](eval_protocol.md)、[eval_summary.md](../reports/phase5/eval_summary.md)），精准捕获两大核心翻车边界：
 
 1. **5 秒处（`LAT=20 / F=77~82`）驱逐断崖（头号实锤病灶）**：
-   - `CausalWan21Model.__init__` 默认 `sink_size=0`（[causal.py:L113](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/causal.py#L113)），跨过 20 帧窗口首次左移驱逐时将第 0 帧视觉锚点一并丢弃；
+   - `CausalWan21Model.__init__` 默认 `sink_size=0`（[causal.py:L113](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/causal.py#L113)），跨过 20 帧窗口首次左移驱逐时将第 0 帧视觉锚点一并丢弃；
    - 肉眼表现为约 5 秒处画面突然闪屏/骤糊；锁死基线 4 题驱逐锐度谷值均值仅 **`0.6344`**（`long_drift` 跌至 **`0.3799`**），突变 MAE 峰值均值高达 **`14.7198`**（`long_drift` 冲至 **`17.0867`**）。
 2. **跨驱逐空间重访与大角度遮挡退化**：
    - 42° 大角度离开闭环（`spatial_revisit`）与 36° 左转 + 12° 俯仰遮挡扫回（`occlusion_recovery`）跨越 `LAT=20` 后，基线重访感知综合分仅 `0.420 / 0.441`（均值 `0.4300`），且 `occlusion_recovery` 清晰度保持率跌至 `0.66x`（连续 `85f` 锐度跌破 60%）。
@@ -50,7 +50,7 @@
 
 ## 4. Phase 6：五方受控消融完整故事线与核心机理发现
 
-所有 Phase 6 变体均在相同 L4 硬件、相同锁定考卷（`harness.sha256` 校验 `verified`）与 `seed=42` 下执行严格 A/B 对照（完整台账见 [exp_log.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/docs/exp_log.md)）：
+所有 Phase 6 变体均在相同 L4 硬件、相同锁定考卷（`harness.sha256` 校验 `verified`）与 `seed=42` 下执行严格 A/B 对照（完整台账见 [exp_log.md](exp_log.md)）：
 
 ### 4.1 五方横向实测总表（Colab L4 真实 1.3B 权重）
 

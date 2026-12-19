@@ -1,9 +1,39 @@
+# Upstream read-only repository & downloaded reference papers
 minWM/
-.venv/
-__pycache__/
-.pytest_cache/
-*.mp4
-checkpoints/
 repro_work/docs/refs/
 
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Model checkpoints & large weight/tensor files
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# Large generated video samples
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Temporary output & log directories
+outputs/
+repro_outputs/
+tmp/
+logs/
+.cache/
+
+# OS & Windows WSL metadata artifacts
 *:Zone.Identifier
+.DS_Store
+Thumbs.db

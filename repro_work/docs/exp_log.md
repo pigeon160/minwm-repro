@@ -1,7 +1,7 @@
 # Phase 6 受控实验台账（Wan2.1-1.3B Action2V）
 
 > **铁律声明**：
-> - 上游 `./minWM/` 严格只读，评测脚手架 `repro_work/eval/` 受 [harness.sha256](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/harness.sha256) 物理锁定；
+> - 上游 `./minWM/` 严格只读，评测脚手架 `repro_work/eval/` 受 [harness.sha256](../eval/harness.sha256) 物理锁定；
 > - 所有 Phase 6 实验均通过 `repro_work/eval/run_eval.py --variant <name> --variant-plugin <plugin.py> --baseline-report repro_work/reports/phase5/eval_report.json` 零侵入接入并自动输出 A/B 对比；
 > - 任何客观指标通过的变体，必须同步完成人工观片终审后方可定论。
 
@@ -9,7 +9,7 @@
 
 ## 0. 锁死基线档案（Phase 5 `baseline`）
 
-基线数据来源：[eval_summary.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase5/eval_summary.md) / [eval_report.json](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase5/eval_report.json)（`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `seed=42` / `num_frames=36` / `local_attn_size=20` / `sink_size=0`）。
+基线数据来源：[eval_summary.md](../reports/phase5/eval_summary.md) / [eval_report.json](../reports/phase5/eval_report.json)（`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `seed=42` / `num_frames=36` / `local_attn_size=20` / `sink_size=0`）。
 
 | 维度 | 核心指标 | `baseline` 汇总实测 | 关键单题标杆 |
 | --- | --- | --- | --- |
@@ -33,21 +33,21 @@
 
 ### 1.2 只读源码考古结论（为 `exp01` 落地与后续 `exp02` 探路）
 
-1. **`run_eval.py` 插件加载与生命周期钩子**（[run_eval.py:L211-L261](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/run_eval.py#L211-L261)）：
+1. **`run_eval.py` 插件加载与生命周期钩子**（[run_eval.py:L211-L261](../eval/run_eval.py#L211-L261)）：
    - `--variant-plugin` 通过 `importlib.util` 动态加载外部脚本，要求导出 `build_variant_hooks(variant_name)` 并返回 `VariantHooks` 或包含 `name` / `description` / 4 个生命周期回调的字典：
-     - `on_model_loaded(model, env_info)`（[L1371](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/run_eval.py#L1371)）：全流程仅触发 1 次，最适合执行 `CausalWanSelfAttention` 的零侵入配置修改与 `forward` 拦截封装；
-     - `on_cache_init(cache, model, ctx)`（[L972](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/run_eval.py#L972)）：每条考题初始化 KV Cache 后触发，适合重置每题自证计数器并核验总槽位数；
-     - `on_before_block(block_idx, cache, meta, model)`（[L1011](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/run_eval.py#L1011)）与 `on_after_block(block_idx, clean, cache, meta, model)`（[L1044](file:///home/pigeon/ml-week/minwm_workspace/repro_work/eval/run_eval.py#L1044)）：每块去噪前后触发，可在 `block_idx=0` 采样第 0 帧基准快照并在末块完成逐比特校验与自证汇报。
+     - `on_model_loaded(model, env_info)`（[L1371](../eval/run_eval.py#L1371)）：全流程仅触发 1 次，最适合执行 `CausalWanSelfAttention` 的零侵入配置修改与 `forward` 拦截封装；
+     - `on_cache_init(cache, model, ctx)`（[L972](../eval/run_eval.py#L972)）：每条考题初始化 KV Cache 后触发，适合重置每题自证计数器并核验总槽位数；
+     - `on_before_block(block_idx, cache, meta, model)`（[L1011](../eval/run_eval.py#L1011)）与 `on_after_block(block_idx, clean, cache, meta, model)`（[L1044](../eval/run_eval.py#L1044)）：每块去噪前后触发，可在 `block_idx=0` 采样第 0 帧基准快照并在末块完成逐比特校验与自证汇报。
    - **大白话**：评测脚本本身已经留好了 4 个“外挂插槽”，我们不用动任何锁定代码，就能在模型刚加载、每题刚开始、每块刚算完时精准介入并自己检查自己有没有真的生效。
 
-2. **Stage 3 因果 KV Cache 张量排布与原生 `sink_size` 驱逐逻辑**（[adapter.py:L156-L234](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/adapter.py#L156-L234)、[blocks.py:L136-L138](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L136-L138)、[L337-L369](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L337-L369)、[L395-L443](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L395-L443)）：
+2. **Stage 3 因果 KV Cache 张量排布与原生 `sink_size` 驱逐逻辑**（[adapter.py:L156-L234](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/adapter.py#L156-L234)、[blocks.py:L136-L138](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L136-L138)、[L337-L369](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L337-L369)、[L395-L443](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L395-L443)）：
    - 推理时并行维护两套完全同构的缓存：`kv_cache`（主自注意力）与 `prope_kv_cache`（PRoPE 相机几何分支），每层形状均为 `k/v: [B, local_attn_size * frame_seqlen, num_heads, head_dim]`（实跑为 `[1, 31200, 12, 128]`），附带标量游标 `global_end_index` 与 `local_end_index`。
-   - `CausalWanSelfAttention` 源码本身已实现 `sink_tokens = self.sink_size * frame_seqlen` 分区滚动逻辑（[blocks.py:L338-L354](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L338-L354) 与 [L403-L410](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L403-L410)），仅因 `CausalWan21Model.__init__` 默认 `sink_size=0`（[causal.py:L113](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/causal.py#L113)）而处于关闭状态。
+   - `CausalWanSelfAttention` 源码本身已实现 `sink_tokens = self.sink_size * frame_seqlen` 分区滚动逻辑（[blocks.py:L338-L354](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L338-L354) 与 [L403-L410](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L403-L410)），仅因 `CausalWan21Model.__init__` 默认 `sink_size=0`（[causal.py:L113](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/causal.py#L113)）而处于关闭状态。
    - 开启 `sink_size=1` 后，窗口满 20 帧遇到新块（4 帧）时：`n_evict = 4f`、`n_roll = 20 - 4 - 1 = 15f`，将槽位 `[5:20]` 克隆左移至 `[1:16]`，新块写入 `[16:20]`，槽位 `[0:1]` 全程原封不动；总槽位严格维持 `1 + 15 + 4 = 20` 帧。
 
 3. **3D RoPE 与 PRoPE 相机位姿施加时机（关键安全审计）**：
-   - **3D RoPE**（[blocks.py:L330-L335](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L330-L335)、[L387-L388](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L387-L388)）：在**写入 `kv_cache["k"]` 之前**通过 `causal_rope_apply(..., start_frame=current_start // frame_seqlen)` 静态烘焙进 `roped_k`，注意力计算时不重算 RoPE。
-   - **PRoPE 相机位姿**（[blocks.py:L205-L216](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/blocks.py#L205-L216)、[prope.py:L95-L178](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/common/prope.py#L95-L178)）：在**写入 `prope_kv_cache` 之前**调用 `prope_qkv` 计算 $P_t = \text{lift}(K_t) V_t$，将 $P_t^T$ 施加于 `q_p`，将 $P_t^{-1}$ 施加于 `k_p / v_p` 并直接存入 `prope_kv_cache`；输出闭包 `apply_fn_o` 仅绑定当前查询块的 $P_t$。任意查询帧 $t$ 对槽位 0（第 0 帧）的相对射影变换 $P_t P_0^{-1}$ 自动保持全局 SE(3) 几何精确。
+   - **3D RoPE**（[blocks.py:L330-L335](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L330-L335)、[L387-L388](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L387-L388)）：在**写入 `kv_cache["k"]` 之前**通过 `causal_rope_apply(..., start_frame=current_start // frame_seqlen)` 静态烘焙进 `roped_k`，注意力计算时不重算 RoPE。
+   - **PRoPE 相机位姿**（[blocks.py:L205-L216](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/blocks.py#L205-L216)、[prope.py:L95-L178](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/common/prope.py#L95-L178)）：在**写入 `prope_kv_cache` 之前**调用 `prope_qkv` 计算 $P_t = \text{lift}(K_t) V_t$，将 $P_t^T$ 施加于 `q_p`，将 $P_t^{-1}$ 施加于 `k_p / v_p` 并直接存入 `prope_kv_cache`；输出闭包 `apply_fn_o` 仅绑定当前查询块的 $P_t$。任意查询帧 $t$ 对槽位 0（第 0 帧）的相对射影变换 $P_t P_0^{-1}$ 自动保持全局 SE(3) 几何精确。
    - **元数据同步结论**：保留第 0 帧 sink 槽位时，**必须让 `kv_cache` 与 `prope_kv_cache` 同步锁步执行相同的 `sink_size=1` 驱逐**（不能只保留主 KV 而把 PRoPE KV 驱逐掉，否则语义帧与相机位姿帧会错位）；除此之外**无需额外缓存原始 `viewmats` 或 `Ks`**。
    - **大白话**：第 0 帧的位置编码和相机位姿在存进缓存那一刻就已经“焊死”在张量里面了。只要两套缓存同步留住第 0 格、一起滚后面的 19 格，后面任何新帧回看第 0 帧时，几何视角都不会错位，也不占额外显存。
 
@@ -55,7 +55,7 @@
    - `kv_cache["k"]` 已静态烘焙绝对时间帧号 `start_frame`（跨 20 帧后进入 `20..35` 外推区）；若后续 `exp02` 需要修正长程 RoPE 时间外推（如相对窗口位置重置/NTK 缩放）或执行“重访关键帧回注”，需针对 `causal_rope_apply` 的 `start_frame` 或保存未 RoPE 旋转的原始 `k` 做针对性设计，而 PRoPE 分支因为天然满足精确 SE(3) 相对分解，长距重访无需额外重算。
 
 ### 1.3 插件实现路径
-- 实现文件：[exp01_attn_sink.py](file:///home/pigeon/ml-week/minwm_workspace/repro_work/experiments/exp01_attn_sink.py)
+- 实现文件：[exp01_attn_sink.py](../experiments/exp01_attn_sink.py)
 - 启动命令（Colab L4 实跑）：
   ```bash
   python3 repro_work/eval/run_eval.py \
@@ -82,7 +82,7 @@
 
 ### 1.5 实测 A/B 结果（Colab L4 真实 1.3B 权重）
 
-- **数据来源**：[eval_summary.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_exp01/eval_summary.md) / [eval_report.json](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_exp01/eval_report.json)（采样 UTC `2026-12-19T05:40:33Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified` / `prope_o` 全部 60 个参数非零有限）。
+- **数据来源**：[eval_summary.md](../reports/phase6_exp01/eval_summary.md) / [eval_report.json](../reports/phase6_exp01/eval_report.json)（采样 UTC `2026-12-19T05:40:33Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified` / `prope_o` 全部 60 个参数非零有限）。
 
 #### 汇总 A/B 对比表（`exp01_attn_sink` vs `baseline`）
 
@@ -131,8 +131,8 @@
      - 在 `on_after_block` 立即把被临时替换的最老 K 个原槽位恢复，确保后续块的滑动窗口队列纯净无污染。
 
 ### 2.2 相机位姿约定、3D RoPE 考古与阈值校准依据
-- **相机外参约定**（[camera.py:L4-L6](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/processors/camera.py#L4-L6)、[L151-L156](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/processors/camera.py#L151-L156)）：`viewmats` 为 OpenCV `w2c`（`camera <- world`）矩阵 $V = [R \mid t]$，世界系相机中心 $C = -R^T t$，平移距离 $d_{\text{trans}} = \|C_1 - C_2\|_2$，测地旋转角 $d_{\text{rot}} = \arccos(\text{clip}((\text{tr}(R_1 R_2^T) - 1)/2, -1, 1))$。
-- **3D RoPE 通道正交解耦**（[causal.py:L168-L177](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/causal.py#L168-L177)、[rope.py:L27-L111](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/layers/rope.py#L27-L111)）：`head_dim=128` 按 `[T, H, W] = [22, 21, 21]` 复数通道（实数 `[0:44] / [44:86] / [86:128]`）正交切分，`freqs[0]` 为 `float64` 单位复数表，支持 1 步精确可逆重映射。
+- **相机外参约定**（[camera.py:L4-L6](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/processors/camera.py#L4-L6)、[L151-L156](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/processors/camera.py#L151-L156)）：`viewmats` 为 OpenCV `w2c`（`camera <- world`）矩阵 $V = [R \mid t]$，世界系相机中心 $C = -R^T t$，平移距离 $d_{\text{trans}} = \|C_1 - C_2\|_2$，测地旋转角 $d_{\text{rot}} = \arccos(\text{clip}((\text{tr}(R_1 R_2^T) - 1)/2, -1, 1))$。
+- **3D RoPE 通道正交解耦**（[causal.py:L168-L177](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/causal.py#L168-L177)、[rope.py:L27-L111](https://github.com/shengshu-ai/minWM/blob/2a54f4da5ffc9676c02bb61aa1a2cb22a52a84ff/minwm/modeling/wan21/layers/rope.py#L27-L111)）：`head_dim=128` 按 `[T, H, W] = [22, 21, 21]` 复数通道（实数 `[0:44] / [44:86] / [86:128]`）正交切分，`freqs[0]` 为 `float64` 单位复数表，支持 1 步精确可逆重映射。
 - **阈值校准（`TOP_K=2`, `MAX_TRANS_DIST=0.25`, `MAX_ROT_DEG=10.0°`）**：
   - `long_drift`（`w*35`）：跨窗后与任意已归档帧的最小平移距离为 `1.36` 单位（`17 × 0.08`），远超 `0.25`，**严格 `0` 误触**；
   - `spatial_revisit`（`l*14,w*3,s*3,j*14,w*1`）：`BLK=05` 仍处于大角度背向（`rot ≥ 24°`）不触发，`BLK=06/07/08` 返航闭环时精准命中早期归档帧（末块 `BLK=08` 精确召回 `src=0, 1`）；
@@ -140,7 +140,7 @@
   - `high_freq_action`（`l*6,j*8,w*4,l*6,s*4,j*7`）：在 `BLK=06/07/08` 后退回扫至距起点 `0.10~0.118` 单位、朝向对齐（`0.0°`）时自然命中早期邻近视角帧。
 
 ### 2.3 插件实现路径与 L4 启动命令
-- 实现文件：[exp02_pose_kv_retrieval.py](file:///home/pigeon/ml-week/minwm_workspace/repro_work/experiments/exp02_pose_kv_retrieval.py)
+- 实现文件：[exp02_pose_kv_retrieval.py](../experiments/exp02_pose_kv_retrieval.py)
 - Colab L4 实跑命令：
   ```bash
   python3 repro_work/eval/run_eval.py \
@@ -165,7 +165,7 @@
 
 ### 2.5 实测 A/B 结果（Colab L4 真实 1.3B 权重）
 
-- **数据来源**：[eval_report.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_ex02/eval_report.md) / [eval_report.json](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_ex02/eval_report.json)（采样 UTC `2026-12-19T06:20:14Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified` / `prope_o` 全部 60 个参数非零有限）。
+- **数据来源**：[eval_report.md](../reports/phase6_exp02/eval_report.md) / [eval_report.json](../reports/phase6_exp02/eval_report.json)（采样 UTC `2026-12-19T06:20:14Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified` / `prope_o` 全部 60 个参数非零有限）。
 
 #### 汇总 A/B 对比表（`exp02_pose_kv_retrieval` vs `baseline`）
 
@@ -231,7 +231,7 @@
   - 若 `exp01b` 在 `long_drift`/`occlusion_recovery` 仍明显变糊，则实锤跨场景内容失配是主因——`exp03` 必须放弃无条件钉死第 0 帧，改为“按内容/位姿门控的条件 Sink”。
 
 ### 4.2 插件实现路径与 L4 启动命令
-- 实现文件：[exp01b_rope_remapped_sink.py](file:///home/pigeon/ml-week/minwm_workspace/repro_work/experiments/exp01b_rope_remapped_sink.py)
+- 实现文件：[exp01b_rope_remapped_sink.py](../experiments/exp01b_rope_remapped_sink.py)
 - Colab L4 实跑命令：
   ```bash
   python3 repro_work/eval/run_eval.py \
@@ -256,7 +256,7 @@
 
 ### 4.4 实测 A/B 结果（Colab L4 真实 1.3B 权重）
 
-- **数据来源**：[eval_summary.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_exp01b/eval_summary.md) / [eval_report.json](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_exp01b/eval_report.json)（采样 UTC `2026-12-19T06:56:30Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified`）。
+- **数据来源**：[eval_summary.md](../reports/phase6_exp01b/eval_summary.md) / [eval_report.json](../reports/phase6_exp01b/eval_report.json)（采样 UTC `2026-12-19T06:56:30Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified`）。
 
 | 维度 | 指标 | `baseline` | `exp01_attn_sink` | `exp01b_rope_remapped_sink` | Δ vs `baseline` | 是否达标 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -286,7 +286,7 @@
   - **槽位 `1..2`（`exp02` 避让槽位 `0`）**：驱逐前仅将滚动区即将淘汰的 `src_t >= 1` 原始历史帧（严禁归档 `src_t == 0` 或召回帧）归档到 CPU Pose Memory Bank；跨窗块按 `TOP_K=2, d_trans <= 0.25, d_rot <= 10.0°` 检索最相似的 `src_t >= 1` 历史帧，用 1 步相位差重映射到 **`t_dst = f_start - 15, f_start - 14`**（紧接槽位 `0` 之后，整个 16 帧历史 `[f_start-16 .. f_start-1]` 严格单调递增、零碰撞、`Δt ∈ [14, 19]`）；块完成后在 `on_after_block` 精准恢复槽位 `1..2` 原滚动帧，绝对不碰槽位 `0`。
 
 ### 5.2 插件实现路径与 L4 启动命令
-- 实现文件：[exp03_sink_pose_hybrid.py](file:///home/pigeon/ml-week/minwm_workspace/repro_work/experiments/exp03_sink_pose_hybrid.py)
+- 实现文件：[exp03_sink_pose_hybrid.py](../experiments/exp03_sink_pose_hybrid.py)
 - Colab L4 实跑命令：
   ```bash
   python3 repro_work/eval/run_eval.py \
@@ -311,7 +311,7 @@
 
 ### 5.4 实测 A/B 结果（Colab L4 真实 1.3B 权重）
 
-- **数据来源**：[eval_summary.md](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_exp03/eval_summary.md) / [eval_report.json](file:///home/pigeon/ml-week/minwm_workspace/repro_work/reports/phase6_exp03/eval_report.json)（采样 UTC `2026-12-19T07:24:50Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified`）。
+- **数据来源**：[eval_summary.md](../reports/phase6_exp03/eval_summary.md) / [eval_report.json](../reports/phase6_exp03/eval_report.json)（采样 UTC `2026-12-19T07:24:50Z`，`NVIDIA L4 22.03 GiB` / `sdpa_fallback` / `harness_lock=verified`）。
 
 | 维度 | 指标 | `baseline` | `exp01b` | `exp03_sink_pose_hybrid` | Δ vs `exp01b` | 是否达标 |
 | --- | --- | --- | --- | --- | --- | --- |
