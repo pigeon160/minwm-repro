@@ -117,15 +117,66 @@
 
 ---
 
-## 2. 实验二：`exp02_pose_kv_retrieval`（规划与 3D RoPE 考古前置）
+## 2. 实验二：`exp02_pose_kv_retrieval`（Pose-Aware KV 关键帧召回 + 精确时间 RoPE 重映射）
 
-> **当前状态**：尚未编写实现代码，基于 `exp01_attn_sink` 复盘结论与 `./minWM/` 3D RoPE 源码审计完成前置设计收敛，待人工拍板后启动开发。
+### 2.1 实验假设（Hypothesis）与从 `exp01` 传承的设计原则
+- **核心病灶**：`exp01_attn_sink` 证实了两点：（1）保留早期锚点 KV 能有效抑制驱逐冲击与改善重访；（2）但无条件钉死第 0 帧且保留其静态绝对 RoPE 帧号 `t=0`，会在远离起点（`long_drift`、`occlusion_recovery`）时引入 `Δt=21~35` OOD 外推模糊与无关内容干扰。
+- **改动假设**：
+  1. **CPU 侧 Pose Memory Bank（GPU 显存零增长）**：每次跨过 `local_attn_size=20` 触发驱逐前，将待淘汰的原始历史帧（按 `src_frame_idx` 去重，严禁二次归档召回帧）的 30 层 `kv_cache["k"/"v"]` 与 `prope_kv_cache["k"/"v"]` 以原 dtype（`bf16`）归档到 CPU，并记录其 `w2c` 相机外参；每条新考题 `on_cache_init` 时彻底清空上一题记忆库并 `gc.collect()`。
+  2. **按刚体位姿距离条件召回（默认 `TOP_K=2`）**：仅当当前块存在与历史归档帧满足 `d_trans ≤ 0.25` 且 `d_rot ≤ 10.0°` 的位姿邻近帧时，才取出最相似的 Top-K 帧临时注入当前 20 帧窗口中最老的 K 个槽位（严格维持总槽位数 20 不变）；远离起点场景（如 `long_drift`）严格 `0` 触发，等价退化回 `baseline`。
+  3. **1 步精确时间 RoPE 重映射 + 无污染槽位恢复**：
+     - 对召回帧的 `kv_cache["k"]` 仅旋转前 44 维时间通道（`Wan2.1-1.3B` `head_dim=128` 对应 `22` 对复数通道）：
+       $$k_T^{\text{remap}}(t_{\text{dst}}) = \text{real}\Big(\text{complex}_{128}\big(k_T(t_{\text{src}})\big) \cdot \big(\text{freqs}_T[t_{\text{dst}}] \cdot \overline{\text{freqs}_T[t_{\text{src}}]}\big)\Big)$$
+       其中 `t_dst` 取被临时替换槽位原本对应的合法局部全局帧号，确保相对当前块的 $\Delta t \in [1, 19]$ 严格落在训练分布内且时间索引单调无碰撞；后 84 维 H/W 空间通道、`kv_cache["v"]` 及 `prope_kv_cache["k"/"v"]` 原样不动；
+     - 在 `on_after_block` 立即把被临时替换的最老 K 个原槽位恢复，确保后续块的滑动窗口队列纯净无污染。
 
-### 2.1 从 `exp01` 传承的两条硬设计原则
-1. **按相机位姿相似度条件召回（远离时 0 触发）**：不再无条件钉死第 0 帧；仅当当前块相机位姿与历史关键帧位姿（如平移距离 + 朝向夹角）满足重访/邻近阈值时才触发检索与注入，在 `long_drift` 等持续远离起点的场景中保持 `0` 触发（退化回原生 20 帧滚动窗口，零退化风险）。
-2. **召回 `kv_cache["k"]` 时必须做时间 RoPE 重映射**：将被召回历史帧 `k` 的时间相位从旧绝对帧号 `t_src` 重映射到当前局部窗口内的合法帧号 `t_dst`（使相对距离 `Δt` 严格落在 `[1, 19]` 训练分布内，彻底消除 `Δt = 21~35` OOD 外推模糊）。
+### 2.2 相机位姿约定、3D RoPE 考古与阈值校准依据
+- **相机外参约定**（[camera.py:L4-L6](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/processors/camera.py#L4-L6)、[L151-L156](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/processors/camera.py#L151-L156)）：`viewmats` 为 OpenCV `w2c`（`camera <- world`）矩阵 $V = [R \mid t]$，世界系相机中心 $C = -R^T t$，平移距离 $d_{\text{trans}} = \|C_1 - C_2\|_2$，测地旋转角 $d_{\text{rot}} = \arccos(\text{clip}((\text{tr}(R_1 R_2^T) - 1)/2, -1, 1))$。
+- **3D RoPE 通道正交解耦**（[causal.py:L168-L177](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/causal.py#L168-L177)、[rope.py:L27-L111](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/layers/rope.py#L27-L111)）：`head_dim=128` 按 `[T, H, W] = [22, 21, 21]` 复数通道（实数 `[0:44] / [44:86] / [86:128]`）正交切分，`freqs[0]` 为 `float64` 单位复数表，支持 1 步精确可逆重映射。
+- **阈值校准（`TOP_K=2`, `MAX_TRANS_DIST=0.25`, `MAX_ROT_DEG=10.0°`）**：
+  - `long_drift`（`w*35`）：跨窗后与任意已归档帧的最小平移距离为 `1.36` 单位（`17 × 0.08`），远超 `0.25`，**严格 `0` 误触**；
+  - `spatial_revisit`（`l*14,w*3,s*3,j*14,w*1`）：`BLK=05` 仍处于大角度背向（`rot ≥ 24°`）不触发，`BLK=06/07/08` 返航闭环时精准命中早期归档帧（末块 `BLK=08` 精确召回 `src=0, 1`）；
+  - `occlusion_recovery`（`j*12,k*4,i*4,l*12,w*3`）：`BLK=05` 仍处于俯仰/偏转离场（`rot ≥ 18°`）不触发，`BLK=06/07/08` 回扫时精准命中早期归档帧（末块 `BLK=08` 精确召回 `src=0, 1`）；
+  - `high_freq_action`（`l*6,j*8,w*4,l*6,s*4,j*7`）：在 `BLK=06/07/08` 后退回扫至距起点 `0.10~0.118` 单位、朝向对齐（`0.0°`）时自然命中早期邻近视角帧。
 
-### 2.2 `./minWM/` 3D RoPE 源码考古结论（[causal.py:L168-L177](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/causal.py#L168-L177)、[rope.py:L27-L111](file:///home/pigeon/ml-week/minwm_workspace/minWM/minwm/modeling/wan21/layers/rope.py#L27-L111)）
-- **通道正交完全解耦**：`Wan2.1-1.3B`（`head_dim = 128` -> `64` 对复数通道）按 `[T, H, W] = [22, 21, 21]` 复数通道（对应实数切片 `T: [0:44]`、`H: [44:86]`、`W: [86:128]`）严格正交切分，时间维与空间维互不混叠。
-- **可精确一步反旋转 + 重旋转**：`freqs[0]` 为 `float64` 单位复数表（$|e^{i t \omega_j}| = 1$）。对已缓存的 `kv_cache["k"]` 只需取出前 `44` 维时间通道转为 `complex128`，乘以共轭相位差 $\text{freqs}_T[t_{\text{dst}}] \cdot \overline{\text{freqs}_T[t_{\text{src}}]}$ 再转回 `bf16` 即可精确完成时间重映射，**无需触碰后 84 维 H/W 空间通道，也无需额外保存未旋转的 `raw_k`**；`kv_cache["v"]` 与 `prope_kv_cache["k"/"v"]` 均不含时间 RoPE，召回时直接复用即可。
-- **实现路径 / 预注册合格线 / A/B 结果**：`[待拍板进入 exp02 实现阶段后填写]`
+### 2.3 插件实现路径与 L4 启动命令
+- 实现文件：[exp02_pose_kv_retrieval.py](file:///home/pigeon/ml-week/minwm_workspace/repro_work/experiments/exp02_pose_kv_retrieval.py)
+- Colab L4 实跑命令：
+  ```bash
+  python3 repro_work/eval/run_eval.py \
+    --variant exp02_pose_kv_retrieval \
+    --variant-plugin repro_work/experiments/exp02_pose_kv_retrieval.py \
+    --baseline-report repro_work/reports/phase5/eval_report.json \
+    --output-dir /content/repro_outputs/phase6_exp02_pose_kv_retrieval \
+    --drive-out /content/drive/MyDrive/minwm_repro/phase6 \
+    --skip-download
+  ```
+
+### 2.4 预注册合格线（Pre-registered Pass/Fail Criteria）
+
+| 检查项 | 类别 | `baseline` 实测 | `exp02_pose_kv_retrieval` 预注册合格线 |
+| --- | --- | --- | --- |
+| 黑帧 / 过曝 / NaN / 哈希锁 / 自证校验 | **硬门禁** | 全通过 | `hard_failure_free=True`，`harness.sha256` 校验 `verified`，4 题均打印 `[EXP02_POSE_KV_RETRIEVAL] 自证通过` |
+| DiT 峰值显存 | **硬门禁** | `13.93 GiB` | `≤ 14.5 GiB`（CPU 侧记忆库 + 原地复用 20 帧槽位，预期基本持平 `~13.93 GiB`） |
+| 稳态 DiT FPS | **硬门禁** | `1.75 fps` | `≥ 1.49 fps`（降幅 `≤ 15%`） |
+| **主目标①：重访一致性（`spatial_revisit` / `occlusion_recovery`）** | **核心胜负线** | 感知分 `0.420` / `0.441`（均值 `0.430`）；PSNR `10.064 dB` / SSIM `0.2754` | 重访感知分较 `0.420` / `0.441` 或重访 PSNR / SSIM 取得明确正向提升 |
+| **主目标②：`long_drift` 零误触保护** | **核心胜负线** | 保持率 `1.22x` / 骤糊 `3f` | `retrieval_hits == 0` 且指标不恶化（理论上与 `baseline` 一致） |
+| 副效应保护（整体清晰度保持率） | **防退化线** | `1.0204x` / `88f` | 不出现 `exp01` 式延迟发糊崩塌（均值不跌破 `0.969x`，`occlusion_recovery` 不劣于 `baseline` 的 `0.66x`） |
+
+### 2.5 实测 A/B 结果（待 Colab L4 实跑回填）
+
+| 维度 | 指标 | `baseline` | `exp02_pose_kv_retrieval` | Δ / 变化率 | 是否达标 |
+| --- | --- | --- | --- | --- | --- |
+| ① 驱逐边界冲击 | 锐度谷值比（均值 / 最差） | `0.6344` / `0.3799` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ① 驱逐边界冲击 | 突变 MAE 峰值（均值 / 最差） | `14.7198` / `17.0867` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ② 清晰度保持率 | 保持率（均值 / 最差） / 骤糊总帧数 | `1.0204x` / `0.6621x` \| `88f` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ③ 重访一致性 | PSNR / SSIM \| 感知综合分（`spatial` / `occlusion`） | `10.064 dB` / `0.2754` \| `0.430` (`0.420` / `0.441`) | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| ④ 硬件效率 | 稳态 DiT FPS / DiT 峰值显存 / VAE 耗时 | `1.75 fps` / `13.93 GiB` / `27.105s` | `[待 L4 实测]` | `[待填]` | `[待判]` |
+| 自证审计 | `long_drift` 命中数 / 搬运+RoPE 耗时 | — | `[待 L4 实测]` | — | `[待判]` |
+
+### 2.6 人工观片复盘区（待 L4 产出 `*_hud.mp4` 后填写）
+- `long_drift`（核验 0 命中与基线一致性）：`[待人工观片填写]`
+- `spatial_revisit`（重点看 `BLK=06..08` 返航及 `F=133~136` 重访清晰度与场景还原）：`[待人工观片填写]`
+- `high_freq_action`（重点看跨块急转回扫是否有画面跳变或伪影）：`[待人工观片填写]`
+- `occlusion_recovery`（重点看 `F=125~128` 扫回时前景地标还原度与是否彻底消除 `exp01` 延迟变糊）：`[待人工观片填写]`
+- **终审结论**：`[待定：PASS / CONDITIONAL FAIL / FAIL]`
